@@ -115,4 +115,18 @@ const consentKey = site.storage.consent;
       align-items: stretch;
     }
   }
+
+  /* Ficha con stock (mobile): la barra fija de compra vive pegada al fondo
+     y el banner, encima, le tapaba el CTA "Agregar" (medido en v3: banner
+     top 691 vs barra top 735). El alto de la barra es `--sticky-buy-height`
+     (77 = 12 + 52 de .btn--lg + 12 + 1 de borde, ProductDetail.astro); el
+     banner despeja esa altura + el safe-area, en la misma variable, para
+     que las dos barras no se desincronicen si cambia el botón.
+     `:global(body…)` porque el scoping de Astro no puede colgarse de un
+     elemento fuera del componente (mismo patrón que ProductDetail). */
+  @media (max-width: 1023px) {
+    :global(body:has([data-sticky-buy])) .cookie-banner {
+      bottom: calc(var(--sticky-buy-height) + env(safe-area-inset-bottom, 0px));
+    }
+  }
 </style>

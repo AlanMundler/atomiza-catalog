@@ -361,13 +361,16 @@ const restockWaMessage = buildWhatsAppLink(
 
 <style is:global>
   /* La barra de compra fija vive solo en la ficha; el FAB de WhatsApp se
-     corre arriba y el contenido no queda tapado (solo mobile). */
+     corre arriba y el contenido no queda tapado (solo mobile). El alto
+     canónico de la barra es `--sticky-buy-height` (global.css): lo usan
+     esta reserva de contenido y el banner de cookies, y la propia barra
+     lo declara como min-height para que las tres partes no se desincronicen. */
   @media (max-width: 1023px) {
     body:has([data-sticky-buy]) .whatsapp-fab {
       bottom: 96px;
     }
     body:has([data-sticky-buy]) main {
-      padding-bottom: 88px;
+      padding-bottom: calc(var(--sticky-buy-height) + env(safe-area-inset-bottom, 0px) + 12px);
     }
   }
 </style>
@@ -726,6 +729,10 @@ const restockWaMessage = buildWhatsAppLink(
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       background-color: var(--color-surface-container);
       border-top: var(--border-width) solid var(--color-outline-variant);
+      /* Alto anclado a `--sticky-buy-height` (77 = 12 + 52 del .btn--lg
+         rendered + 12 + 1 borde): el banner de cookies despeja el CTA con
+         la misma variable. Si el botón cambia de alto, ajustarla acá. */
+      min-height: calc(var(--sticky-buy-height) + env(safe-area-inset-bottom, 0px));
     }
 
     .sticky-buy-info {

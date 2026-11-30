@@ -253,6 +253,8 @@ import Modal from '@/components/ui/Modal.astro';
     background: transparent;
     border: none;
     cursor: pointer;
+    /* Área táctil completa (v3 §5.4): el dibujo no cambia, el alto sí. */
+    min-height: 44px;
     padding: 8px;
     transition: color var(--transition-duration) var(--transition-easing);
   }
@@ -315,6 +317,8 @@ import Modal from '@/components/ui/Modal.astro';
     gap: 8px;
     margin-top: 12px;
     padding: 9px 12px;
+    /* Área táctil completa: el ancho sobra y el alto extra no se nota (v3 §5.4). */
+    min-height: 44px;
     font-family: var(--font-family);
     font-size: 13px;
     line-height: 1.4;
@@ -520,6 +524,9 @@ import Modal from '@/components/ui/Modal.astro';
   }
 
   .quantity-btn {
+    /* Dibujo idéntico, toque 44×44: el área extra es un pseudo transparente
+       (v3 §5.4; v2 N7 pedía steppers cómodos sin romper la fila en 320). */
+    position: relative;
     width: 30px;
     height: 38px;
     display: flex;
@@ -531,6 +538,16 @@ import Modal from '@/components/ui/Modal.astro';
     border-radius: var(--border-radius);
     cursor: pointer;
     transition: all var(--transition-duration) var(--transition-easing);
+  }
+
+  .quantity-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
   }
 
   .quantity-btn:hover:not(:disabled) {
@@ -571,6 +588,7 @@ import Modal from '@/components/ui/Modal.astro';
   }
 
   .cart-item-remove {
+    position: relative;
     width: 36px;
     height: 36px;
     display: flex;
@@ -583,6 +601,17 @@ import Modal from '@/components/ui/Modal.astro';
     border-radius: var(--border-radius);
     cursor: pointer;
     transition: all var(--transition-duration) var(--transition-easing);
+  }
+
+  /* Toque 44×44 sin agrandar la X (v3 §5.4). */
+  .cart-item-remove::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
   }
 
   .cart-item-remove:hover {
@@ -668,7 +697,8 @@ import Modal from '@/components/ui/Modal.astro';
 
   .order-summary-note {
     font-family: var(--font-family);
-    font-size: 10px;
+    /* 10 → 13 px: ilegible al sol (v3 §5.2). */
+    font-size: 13px;
     color: var(--color-on-surface-variant);
     margin: 4px 0 8px;
     text-align: center;

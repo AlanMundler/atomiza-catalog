@@ -39,9 +39,9 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
       <p class="nota-subtitle">
         {nota.blurb} {items.length} {items.length === 1 ? 'decant disponible' : 'decants disponibles'}.
       </p>
-      <div class="nota-cta">
-        <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--md">Ver catálogo</a>
-      </div>
+      {/* Sin CTA primario en el hero: estaba encima de la grilla que YA es
+          un catálogo de decants de la nota (v3 §5.8). Abajo queda el link
+          discreto al catálogo completo. */}
     </div>
   </section>
 
@@ -54,6 +54,9 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
             <ProductCard perfume={p} />
           ))}
         </div>
+        <p class="nota-list-link">
+          <a href={`${BASE}catalogo/decants/`}>Ver todos los decants →</a>
+        </p>
       </div>
     </section>
   )}
@@ -95,6 +98,22 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
     text-underline-offset: 2px;
   }
 
+  /* Breadcrumb y chips de "Otras notas": área táctil 44 px sin tocar el
+     dibujo (v3 §5.4). El chip mantiene su border-box; el pseudo transparente
+     suma 4 px por lado (el gap de la lista es 8, no se solapan). */
+  .nota-other-link {
+    position: relative;
+  }
+
+  .nota-other-link::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    bottom: -4px;
+    left: -4px;
+  }
+
   .nota-hero-img {
     display: block;
     width: 120px;
@@ -116,7 +135,8 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
     font-size: var(--font-body-lg-size);
     line-height: var(--font-body-lg-line-height);
     color: var(--color-on-surface-variant);
-    margin: 0 auto var(--spacing-stack-md);
+    /* Sin el CTA debajo, el aire del subtitle se reduce para subir la grilla. */
+    margin: 0 auto var(--spacing-stack-sm);
     max-width: 640px;
   }
 
@@ -126,13 +146,25 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
     }
   }
 
-  .nota-cta {
-    display: flex;
-    justify-content: center;
-  }
-
   .nota-list {
     padding: 0 0 var(--spacing-stack-lg);
+  }
+
+  /* Link discreto al catálogo completo (reemplaza al CTA primario del hero). */
+  .nota-list-link {
+    text-align: center;
+    margin: var(--spacing-stack-md) 0 0;
+    font-size: var(--font-body-md-size);
+  }
+
+  .nota-list-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .nota-grid {

@@ -552,9 +552,14 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   .form-error {
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
+    /* v3 §5.6: antes `--color-error` sobre `--color-error-container` (rojo
+       saturado sobre rojo) con contraste límite y rompiendo el sistema
+       negro+dorado. Ahora: texto en el color de aviso claro sobre superficie
+       del sistema, con borde izquierdo rojo como marca de severidad. */
     color: var(--color-error);
-    background-color: var(--color-error-container);
-    border-radius: var(--border-radius);
+    background-color: var(--color-surface-container-high);
+    border-left: 3px solid var(--color-error);
+    border-radius: 2px;
     padding: 10px 14px;
     margin: 0;
   }
@@ -751,7 +756,8 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   .order-modal-actions-secondary .order-modal-btn--alt {
     width: auto;
     min-width: 0;
-    min-height: 38px;
+    /* 38 → 44 px de alto: secundarios también alcanzan el mínimo táctil (v3 §5.4). */
+    min-height: 44px;
     height: auto;
     padding: 6px 14px;
     gap: 6px;
@@ -845,7 +851,8 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
 
   .stepper-label {
     font-family: var(--font-family);
-    font-size: 11px;
+    /* 11 → 12 px base (y 10 → 11 en ≤479): legible sin comerse el modal (v3 §5.2). */
+    font-size: 12px;
     font-weight: 500;
     text-transform: uppercase;
     color: var(--color-on-surface-variant);
@@ -882,7 +889,9 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
       font-size: 10px;
     }
     .stepper-label {
-      font-size: 10px;
+      /* 10 → 11 px (v3 §5.2): 11 en todas las anchuras, no desborda
+         ("ENVIAR" a 11 px pesa ~55 px y cada tramo del stepper tiene ≥80). */
+      font-size: 11px;
     }
   }
 

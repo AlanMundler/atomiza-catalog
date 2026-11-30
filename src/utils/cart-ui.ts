@@ -22,7 +22,7 @@ export function cartEmptyHtml(): string {
         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
       </svg>
       <p class="cart-empty-text">Tu carrito está vacío</p>
-      <p class="cart-empty-subtext">Agrega decants desde el catálogo</p>
+      <p class="cart-empty-subtext">Todavía no elegiste ningún decant</p>
       <a href="${assetUrl('catalogo/decants/')}" class="btn btn--primary btn--md empty-cta">Ver catálogo</a>
     </div>
   `;
