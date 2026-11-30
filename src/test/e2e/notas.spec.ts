@@ -19,7 +19,9 @@ test.describe('Notas olfativas', () => {
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator('.hub-fam')).toHaveCount(0);
-    const link = page.locator('a[href$="notas/"]').first();
+    // El enlace del hub (no el del menú móvil, que ahora también apunta a
+    // /notas/ pero vive oculto en el drawer).
+    const link = page.locator('.hub-more-text a[href$="notas/"]');
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/notas\/$/);

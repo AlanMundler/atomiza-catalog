@@ -19,6 +19,14 @@ function gendersCompatible(a: Perfume['gender'], b: Perfume['gender']): boolean 
  * del talle primario (decant, o frasco si no tuviera) evita sugerir
  * primero los agotados.
  */
+/**
+ * Puntaje de afinidad para "Podría interesarte".
+ *
+ * Orden por RELEVANCIA a propósito (v3 §3.4): el simil más parecido va primero.
+ * El stock suma 1 punto pero NO reordena por disponibilidad: si el más parecido
+ * está sin stock, igual conviene mostrarlo (chip + recuperación en la ficha).
+ * El orden por stock se aplica a los listados (catálogo, familias, notas).
+ */
 export function relatedScore(current: Perfume, candidate: Perfume): number {
   let score = 0;
   if (candidate.olfactoryFamily === current.olfactoryFamily) score += 3;

@@ -123,4 +123,35 @@ test.describe('Mobile menu aria state', () => {
     await expect(drawer).not.toHaveClass(/drawer--open/);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
+
+  test('el menú lista las 7 entradas y marca la página actual (v3 §3.10)', async ({ page }) => {
+    const openMenu = async () => {
+      await page.locator('[data-menu-trigger]').click();
+      await expect(page.locator('#mobile-drawer .drawer')).toHaveClass(/drawer--open/);
+    };
+
+    // Home: Inicio activo, Guías y Por nota presentes
+    await page.goto(HOME);
+    await page.waitForLoadState('networkidle');
+    await openMenu();
+    const links = page.locator('.mobile-nav-link');
+    await expect(links).toHaveCount(7);
+    await expect(links.filter({ hasText: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+    await expect(links.filter({ hasText: 'Guías' })).not.toHaveAttribute('aria-current');
+    await expect(links.filter({ hasText: 'Por nota' })).not.toHaveAttribute('aria-current');
+
+    // Área táctil: todas ≥44 px de alto
+    const heights = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(heights.every((h) => h >= 44)).toBe(true);
+
+    // /notas/vainilla/: "Por nota" (prefijo) activo; en /blog/: Guías activo
+    await page.goto('notas/vainilla/');
+    await openMenu();
+    await expect(links.filter({ hasText: 'Por nota' })).toHaveAttribute('aria-current', 'page');
+    await expect(links.filter({ hasText: 'Guías' })).not.toHaveAttribute('aria-current');
+
+    await page.goto('blog/');
+    await openMenu();
+    await expect(links.filter({ hasText: 'Guías' })).toHaveAttribute('aria-current', 'page');
+  });
 });

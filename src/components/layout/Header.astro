@@ -6,6 +6,18 @@ import { assetUrl, site } from '@/site.config';
 
 const cartCount = getCartItemCount();
 const BASE = site.basePath;
+
+/**
+ * Estado activo del menú móvil (v3 §3.10): compara contra el path actual
+ * sin barra final. Un hijo (`/blog/<slug>/`) también activa "Guías"; la
+ * raíz '/' solo casa exacta para no activar "Inicio" en todo el sitio.
+ */
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string): boolean => {
+  const clean = href.replace(/\/+$/, '') || '/';
+  if (clean === '/') return currentPath === '/';
+  return currentPath === clean || currentPath.startsWith(`${clean}/`);
+};
 ---
 
 <header class="header" role="banner">
@@ -76,11 +88,15 @@ const BASE = site.basePath;
 >
   <h2 slot="header" class="mobile-drawer-title">Menú</h2>
   <nav class="mobile-nav" role="navigation" aria-label="Menú móvil">
-    <a href={BASE} class="mobile-nav-link">Inicio</a>
-    <a href={`${BASE}catalogo/decants/`} class="mobile-nav-link">Catálogo</a>
-    <a href={`${BASE}tridentes/`} class="mobile-nav-link">Elegí tu tridente</a>
-    <a href={`${BASE}layering/`} class="mobile-nav-link">Layering</a>
-    <a href={`${BASE}quiz/`} class="mobile-nav-link">Descubrí tu perfume</a>
+    <a href={BASE} class="mobile-nav-link" aria-current={isCurrent(BASE) ? 'page' : undefined}>Inicio</a>
+    <a href={`${BASE}catalogo/decants/`} class="mobile-nav-link" aria-current={isCurrent(`${BASE}catalogo/`) ? 'page' : undefined}>Catálogo</a>
+    <a href={`${BASE}tridentes/`} class="mobile-nav-link" aria-current={isCurrent(`${BASE}tridentes/`) ? 'page' : undefined}>Elegí tu tridente</a>
+    <a href={`${BASE}layering/`} class="mobile-nav-link" aria-current={isCurrent(`${BASE}layering/`) ? 'page' : undefined}>Layering</a>
+    <a href={`${BASE}quiz/`} class="mobile-nav-link" aria-current={isCurrent(`${BASE}quiz/`) ? 'page' : undefined}>Descubrí tu perfume</a>
+    <!-- v3 §3.10: blog y notas solo se alcanzaban por el footer; el drawer
+       aguanta las dos entradas extra sin scroll. -->
+    <a href={`${BASE}blog/`} class="mobile-nav-link mobile-nav-link--sub" aria-current={isCurrent(`${BASE}blog/`) ? 'page' : undefined}>Guías</a>
+    <a href={`${BASE}notas/`} class="mobile-nav-link mobile-nav-link--sub" aria-current={isCurrent(`${BASE}notas/`) ? 'page' : undefined}>Por nota</a>
   </nav>
   <div class="mobile-cart-summary">
     <h3 class="mobile-cart-title">Carrito</h3>
@@ -517,6 +533,19 @@ const BASE = site.basePath;
 
   .mobile-nav-link:hover {
     color: var(--color-primary);
+  }
+
+  /* Estado activo (v3 §3.10): la entrada de la página corriente en dorado. */
+  .mobile-nav-link[aria-current='page'] {
+    color: var(--color-primary);
+  }
+
+  /* Guías y Por nota: jerarquía secundaria (más chicas) pero con la misma
+     línea de 44 px de alto (16px + padding 12+12 = 44). */
+  .mobile-nav-link--sub {
+    font-size: var(--font-body-md-size);
+    font-weight: var(--font-body-md-weight);
+    letter-spacing: 0.04em;
   }
 
   .mobile-cart-summary {

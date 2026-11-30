@@ -4,6 +4,23 @@ Auditoría de seguimiento sobre el sitio actual (build 30/11, `dist` servido en 
 
 Lo que sigue es lo que **todavía duele** medido sobre el sitio de hoy.
 
+## 0. Estado de implementación (30/11/2026)
+
+| Paso | Estado | Commit |
+|---|---|---|
+| 1. Quick wins + a11y (§5, §7) | **Publicado** | `39d574c` |
+| 2. Buybox ficha + modal + drawer (§3.1-3.3 + §2.1/§2.2/§2.4) | **Publicado** | `b9ee907` |
+| 3A. Home merchandizada + catálogo (§3.4, §4, §2.5-2.7) | **Publicado** | `43244c2` |
+| 3B. Blog, quiz 3 resultados, menú móvil, orden en familias/notas, layering (§3.7, §6-D, §3.10, §2.8) | **Publicado** | ver `git log` |
+
+Decisiones tomadas durante la implementación:
+
+- **Relacionados conserva el orden por relevancia** (no por stock). El simil más parecido va primero; la disponibilidad se señaliza con chip y la ficha sin stock tiene recuperación. El orden por stock aplica a los listados: catálogo, familias y notas.
+- **Sticky-buy de la ficha**: se mantiene, pero aparece solo cuando el CTA del buybox sale de pantalla (nunca dos "Agregar" visibles).
+- **Selector de orden novedad/precio**: no implementado (requiere estado en URL y una fila más en la barra sticky). El default por stock cubre el caso importante; queda como propuesta.
+- **`/envios/`**: pendiente de un dato del dueño (rango de costo y tiempo real del Uber). No se publican cifras sin confirmar.
+- **Línea "≈ X pumpidas" del decant**: pendiente del mismo dato (rendimiento real del decant de 5 ml).
+
 ## 1. Verdicto en 3 líneas
 
 - **Funciona:** el funnel corto (home → catálogo → ficha → drawer → modal: 5 taps hasta WhatsApp), el catálogo con quick-add, el hub original→dupe, layering (la página nueva vende: par con precio y CTA arriba del fold) y un modal con un solo primario y chips claros.

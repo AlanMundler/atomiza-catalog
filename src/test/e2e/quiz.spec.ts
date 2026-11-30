@@ -37,7 +37,7 @@ test.describe('Perfume Quiz Flow', () => {
     await expect(page.locator('h1')).toContainText('Encontrá tu perfume');
   });
 
-  test('should walk through all questions and show a single recommendation', async ({ page }) => {
+  test('should walk through all questions and show three recommendations', async ({ page }) => {
     await page.goto(QUIZ);
     await page.waitForLoadState('networkidle');
 
@@ -59,9 +59,42 @@ test.describe('Perfume Quiz Flow', () => {
     await finishQuiz(page);
 
     await expect(page.locator('#quiz-result')).toBeVisible();
-    await expect(page.locator('.quiz-result-card')).toHaveCount(1);
-    await expect(page.locator('.quiz-result-card .quiz-result-badge')).toHaveText('Tu match ideal');
-    await expect(page.locator('.quiz-result-card .quiz-result-reason')).toBeVisible();
+    await expect(page.locator('.quiz-result-card')).toHaveCount(3);
+    await expect(page.locator('.quiz-result-title')).toHaveText('Tus recomendaciones');
+    await expect(page.locator('.quiz-result-card .quiz-result-badge').first()).toHaveText('Tu match ideal');
+    await expect(page.locator('.quiz-result-card').first().locator('.quiz-result-reason')).toBeVisible();
+  });
+
+  test('muestra hasta tres resultados y el segundo se agrega directo (v3 §6D)', async ({ page }) => {
+    await page.goto(QUIZ);
+    await page.waitForLoadState('networkidle');
+
+    await answerCurrentQuestion(page, 'Para él');
+    await answerCurrentQuestion(page, 'Cítrico y fresco');
+    await answerCurrentQuestion(page, 'Todo el día');
+    await answerCurrentQuestion(page, 'Notoria');
+    await answerCurrentQuestion(page, 'Todo el año');
+    await finishQuiz(page);
+
+    const cards = page.locator('.quiz-result-card');
+    await expect(cards).toHaveCount(3);
+
+    // Las variantes compactas (2° y 3°) no llevan badge ni motivo; sí
+    // su botón de agregar y el precio.
+    await expect(cards.nth(1).locator('.quiz-result-badge')).toBeHidden();
+    await expect(cards.nth(1).locator('.quiz-result-price')).toBeVisible();
+
+    const secondId = await cards.nth(1).getAttribute('data-perfume-id');
+    await cards.nth(1).getByRole('button', { name: 'Agregar al carrito' }).click();
+    await page.waitForTimeout(600);
+
+    const cart = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('atomiza-cart') || '{"items":[]}')
+    );
+    expect(cart.items).toHaveLength(1);
+    expect(cart.items[0].perfumeId).toBe(secondId);
+    expect(cart.items[0].size.ml).toBe(5);
+    await expect(page.locator('#cart-drawer .drawer--open')).toBeVisible();
   });
 
   test('should add the recommended perfume to the cart', async ({ page }) => {
@@ -76,7 +109,7 @@ test.describe('Perfume Quiz Flow', () => {
 
     await finishQuiz(page);
 
-    const card = page.locator('.quiz-result-card');
+    const card = page.locator('.quiz-result-card').first();
     await expect(card).toBeVisible();
     const expectedId = await card.getAttribute('data-perfume-id');
 
@@ -106,7 +139,7 @@ test.describe('Perfume Quiz Flow', () => {
 
     await finishQuiz(page);
 
-    const card = page.locator('.quiz-result-card');
+    const card = page.locator('.quiz-result-card').first();
     await expect(card).toBeVisible();
     await expect(card).toHaveAttribute('data-perfume-id', 'dark-door-sport');
   });
@@ -122,7 +155,9 @@ test.describe('Perfume Quiz Flow', () => {
     await answerCurrentQuestion(page, 'Todo el año');
 
     await finishQuiz(page);
-    await expect(page.locator('.quiz-result-card')).toHaveCount(1);
+    // La respuesta "Amaderado / Intensa / Especiales" tiene candidatos de
+    // sobra, pero el test solo necesita que haya resultado para reiniciar.
+    await expect.poll(() => page.locator('.quiz-result-card').count()).toBeGreaterThan(0);
 
     await page.locator('[data-quiz-restart]').click();
     await expect(page.locator('#quiz-card')).toBeVisible();

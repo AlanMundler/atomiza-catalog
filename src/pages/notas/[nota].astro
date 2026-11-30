@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import ProductCard from '@/components/catalog/ProductCard.astro';
 import { NOTAS, perfumesConNota } from '@/data/notas';
+import { byStockThenName } from '@/utils/catalogo';
 import perfumesData from '@/data/perfumes.json';
 import { site, assetUrl } from '@/site.config';
 import type { Perfume } from '@/data/types';
@@ -16,7 +17,11 @@ export function getStaticPaths() {
 const { nota } = Astro.props;
 const BASE = site.basePath;
 const perfumes = perfumesData.perfumes as Perfume[];
-const items = perfumesConNota(perfumes, nota);
+// Orden por disponibilidad (v3 §3.4 tanda B): antes el listado seguía el
+// orden "por dónde se huele" y un SIN STOCK podía aparecer primero. La
+// funcion de datos (`perfumesConNota`) no se toca (su test sigue vigente);
+// se reordena una copia con el mismo comparador del catalogo.
+const items = [...perfumesConNota(perfumes, nota)].sort(byStockThenName('decants'));
 
 const pageTitle = `Decants con ${nota.name} · ${site.addressLocality}`;
 const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: ${nota.blurb} Probalos sobre tu piel en ${site.addressLocality}.`;

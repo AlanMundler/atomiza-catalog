@@ -38,10 +38,15 @@ const answers: QuizAnswers = {
 };
 
 describe('recommendPerfumes', () => {
-  it('returns exactly one perfume', () => {
+  it('devuelve hasta tres perfumes, no uno solo (v3 §6D)', () => {
     const perfumes = ['a', 'b', 'c', 'd', 'e'].map((id) => textFor(id, 'cítrico bergamota'));
     const result = recommendPerfumes(answers, perfumes);
-    expect(result).toHaveLength(1);
+    expect(result).toHaveLength(3);
+  });
+
+  it('muestra los que haya cuando hay menos de 3 candidatos', () => {
+    const result = recommendPerfumes(answers, [textFor('a', 'cítrico bergamota'), textFor('b', 'cítrico lima')]);
+    expect(result.map((p) => p.id)).toEqual(['a', 'b']);
   });
 
   it('excludes perfumes out of stock', () => {
@@ -78,14 +83,15 @@ describe('recommendPerfumes', () => {
       { gender: 'para-el', style: 'citrico-fresco', occasion: 'trabajo', intensity: 'sutil', weather: 'calor' },
       [freeText, curated]
     );
-    expect(result.map((p) => p.id)).toEqual(['dark-door-sport']);
+    // Con tope 3 el segundo también aparece; lo que importa es el ranking.
+    expect(result.map((p) => p.id)).toEqual(['dark-door-sport', 'x']);
   });
 
   it('ranks by style using keywords for perfumes without a curated profile', () => {
     const sweet = textFor('a', 'vainilla caramelo praliné dulce');
     const citrus = textFor('b', 'cítrico bergamota lima fresco');
     const result = recommendPerfumes({ ...answers, style: 'dulce-vainilla' }, [sweet, citrus]);
-    expect(result.map((p) => p.id)).toEqual(['a']);
+    expect(result[0]?.id).toBe('a');
   });
 
   it('does not boost a perfume for cold weather just because its base note list includes vanilla', () => {
@@ -107,7 +113,7 @@ describe('recommendPerfumes', () => {
       { gender: 'indistinto', style: 'frutal', occasion: 'especiales', intensity: 'sutil', weather: 'frio' },
       [citrus, aquatic]
     );
-    expect(result.map((p) => p.id)).toEqual(['aquatic']);
+    expect(result[0]?.id).toBe('aquatic');
   });
 
   it('does not filter by price', () => {
