@@ -3,7 +3,6 @@ import ImageGallery from '@/components/product/ImageGallery.astro';
 import SizeSelector from '@/components/product/SizeSelector.astro';
 import Button from '@/components/ui/Button.astro';
 import Chip from '@/components/ui/Chip.astro';
-import Faq from '@/components/ui/Faq.astro';
 import { DECANT_ML, isDecantSize, isSizeAvailable, sizeStockMessage } from '@/utils/stock';
 import { buildWhatsAppLink, formatPrice } from '@/utils/formatters';
 import { TRIDENT_DISCOUNT } from '@/utils/trident';
@@ -77,11 +76,13 @@ const restockWaMessage = buildWhatsAppLink(
   data-sizes={JSON.stringify(perfume.sizes.map((s) => ({ ml: s.ml, price: s.price, stock: s.stock })))}
 >
   <div class="product-detail-grid">
-    <div class="product-detail-gallery">
-      <ImageGallery images={perfume.images} alt={`${perfume.brand} ${perfume.name}`} />
-    </div>
-
-    <div class="product-detail-info">
+    <!-- ============ BUYBOX (Paso 2A / auditoría v1 #1 + v3 §3.1) ============
+         La decisión va PRIMERO: marca, nombre, familia, precio grande, talle
+         con precio y stock, un solo CTA primario, WhatsApp como acción
+         secundaria discreta y la línea de confianza. En 375 todo esto entra
+         en el primer screen; galería, descripción, notas, ancla, reseñas y
+         FAQ pasan después. -->
+    <div class="buybox">
       <div class="product-detail-header">
         <span class="product-detail-brand">{perfume.brand}</span>
         <div class="product-detail-title-row">
@@ -97,8 +98,120 @@ const restockWaMessage = buildWhatsAppLink(
         <p class="product-detail-family">{perfume.olfactoryFamily}</p>
       </div>
 
-      <div class="product-detail-description">
-        <p>{perfume.description}</p>
+      <div class="bb-price-row" aria-live="polite">
+        <span class="bb-price" data-bb-price>{selectedSize ? formatPrice(selectedSize.price) : '—'}</span>
+        <span class="bb-price-ml" data-bb-price-ml>{selectedSize ? (isDecantSize(selectedSize) ? `decant ${selectedSize.ml} ml` : `frasco ${selectedSize.ml} ml`) : ''}</span>
+      </div>
+
+      <div class="product-detail-selector">
+        <SizeSelector 
+          sizes={perfume.sizes} 
+          selectedSize={selectedSize}
+        />
+      </div>
+
+      {/* Con el producto completo SIN STOCK el aviso de stock del talle es
+          redundante (chip + botón "Avisame" dicen lo mismo) y solo empuja
+          el CTA; se omite. Siempre renderizado cuando aplica para que el
+          script lo muestre al cambiar de talle sin re-render. */}
+      {available && (
+        <div
+          class="stock-countdown"
+          data-stock-countdown
+          role="status"
+          style={countdownMessage ? undefined : 'display:none'}
+        >
+          <p class="stock-countdown-title" data-stock-countdown-title>
+            {countdownMessage ?? ''}
+          </p>
+        </div>
+      )}
+
+      <div class="product-detail-actions" data-buy-actions>
+        {available ? (
+          <Button 
+            variant="primary" 
+            size="lg" 
+            class="product-detail-add-btn"
+            data-add-to-cart
+            data-fab-avoid
+          >
+            Agregar al pedido
+          </Button>
+        ) : (
+          /* Sin stock no hay callejón (auditoría v2 N2): en el lugar del CTA
+             deshabilitado, "Avisame cuando reponga" abre WhatsApp con el
+             mensaje pre-armado para el decant de 5 ml. Ahora, además, vive
+             en el buybox: al primer píxel (v3 §3.1). */
+          <a
+            href={restockWaMessage}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--secondary btn--lg btn--wrap product-detail-restock-btn"
+            data-fab-avoid
+          >
+            Avisame cuando reponga
+          </a>
+        )}
+      </div>
+
+      {/* WhatsApp como acción secundaria de texto (era un segundo botón
+          gigante que competía con el primario, v3 §2). El JS le reescribe
+          el href cuando se cambia el talle. */}
+      <a
+        href={waMessage}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bb-wa-link"
+        data-wa-btn
+      >
+        Consultar por WhatsApp →
+      </a>
+
+      {/* Trust de una línea con los strings del config + rating real. */}
+      <p class="bb-trust">
+        {hasResenas && (
+          <span><span class="trust-star" aria-hidden="true">★</span> {resenasRating.ratingValue.toFixed(1)} en Google ({resenasRating.reviewCount})</span>
+        )}
+        <span>{site.trust.origin}</span>
+        <span>{site.trust.delivery}</span>
+      </p>
+    </div>
+
+    <div class="product-detail-gallery">
+      <ImageGallery images={perfume.images} alt={`${perfume.brand} ${perfume.name}`} />
+    </div>
+
+    <div class="product-detail-extra">
+      {/* Ancla honesta: comparación decant ↔ frasco cuando el producto
+          tiene frasco propio; ancla de mercado solo si no lo tiene. */}
+      {showPriceAnchor && anchorMode === 'bottle' && decantSize && bottleSize && (
+        <div class="price-anchor">
+          <p class="price-anchor-text">
+            <strong>{decantSize.ml} ml = {bottlePct}% del frasco</strong>. Un frasco de {bottleSize.ml} ml rinde <strong>{bottleYield}×</strong> este decant: el decant es la entrada, te lo ponés unos días y el frasco completo lo llevás si te convence.
+          </p>
+          <p class="price-anchor-compare">
+            Decant {decantSize.ml} ml <strong>{formatPrice(decantSize.price)}</strong> · <strong>{formatPrice(pricePerMl(decantSize))}/ml</strong>
+            <span class="price-anchor-sep" aria-hidden="true">—</span>
+            Frasco {bottleSize.ml} ml <strong>{formatPrice(bottleSize.price)}</strong> · <strong>{formatPrice(pricePerMl(bottleSize))}/ml</strong>
+          </p>
+        </div>
+      )}
+
+      {showPriceAnchor && anchorMode === 'market' && selectedSize && (
+        <div class="price-anchor">
+          <p class="price-anchor-text">
+            Un frasco completo de {perfume.brand} {perfume.name} ronda los <strong>{formatPrice(perfume.originalPrice!)}</strong>. Probalo primero por <strong>{formatPrice(selectedSize.price)}</strong> y decidí después.
+          </p>
+        </div>
+      )}
+
+      <div class="product-detail-description" data-desc>
+        <p class="desc-text" id="bb-desc">{perfume.description}</p>
+        {/* Se oculta por JS si el texto entra en 2 líneas (móvil). */}
+        <button type="button" class="desc-toggle" data-desc-toggle aria-expanded="false" aria-controls="bb-desc" hidden>
+          Leer más
+        </button>
       </div>
 
       <div class="product-detail-notes">
@@ -126,118 +239,13 @@ const restockWaMessage = buildWhatsAppLink(
         </details>
       </div>
 
-      <div class="product-detail-selector">
-        <SizeSelector 
-          sizes={perfume.sizes} 
-          selectedSize={selectedSize}
-        />
-      </div>
-
-      {/* Siempre renderizado (oculto si no aplica) para que el script
-          lo pueda mostrar al cambiar de talle sin re-render. */}
-      <div
-        class="stock-countdown"
-        data-stock-countdown
-        role="status"
-        style={countdownMessage ? undefined : 'display:none'}
-      >
-        <p class="stock-countdown-title" data-stock-countdown-title>
-          {countdownMessage ?? ''}
-        </p>
-      </div>
-
-      <div class="product-detail-actions">
-        {available ? (
-          <Button 
-            variant="primary" 
-            size="lg" 
-            class="product-detail-add-btn"
-            data-add-to-cart
-            data-fab-avoid
-          >
-            Agregar al pedido
-          </Button>
-        ) : (
-          /* Sin stock no hay callejón (auditoría v2 N2): en el lugar del CTA
-             deshabilitado, "Avisame cuando reponga" abre WhatsApp con el
-             mensaje pre-armado para el decant de 5 ml. */
-          <a
-            href={restockWaMessage}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--secondary btn--lg btn--wrap product-detail-restock-btn"
-            data-fab-avoid
-          >
-            Avisame cuando reponga
-          </a>
-        )}
-        <a
-          href={waMessage}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn--secondary btn--lg btn--wrap product-detail-wa-btn"
-          data-wa-btn
-        >
-          Consultar por WhatsApp
-        </a>
-      </div>
-
-      {/* Ancla honesta: comparación decant ↔ frasco cuando el producto
-          tiene frasco propio; ancla de mercado solo si no lo tiene. */}
-      {showPriceAnchor && anchorMode === 'bottle' && decantSize && bottleSize && (
-        <div class="price-anchor">
-          <p class="price-anchor-text">
-            <strong>{decantSize.ml} ml = {bottlePct}% del frasco</strong>. Un frasco de {bottleSize.ml} ml rinde <strong>{bottleYield}×</strong> este decant: el decant es la entrada, te lo ponés unos días y el frasco completo lo llevás si te convence.
-          </p>
-          <p class="price-anchor-compare">
-            Decant {decantSize.ml} ml <strong>{formatPrice(decantSize.price)}</strong> · <strong>{formatPrice(pricePerMl(decantSize))}/ml</strong>
-            <span class="price-anchor-sep" aria-hidden="true">—</span>
-            Frasco {bottleSize.ml} ml <strong>{formatPrice(bottleSize.price)}</strong> · <strong>{formatPrice(pricePerMl(bottleSize))}/ml</strong>
-          </p>
-        </div>
-      )}
-
-      {showPriceAnchor && anchorMode === 'market' && selectedSize && (
-        <div class="price-anchor">
-          <p class="price-anchor-text">
-            Un frasco completo de {perfume.brand} {perfume.name} ronda los <strong>{formatPrice(perfume.originalPrice!)}</strong>. Probalo primero por <strong>{formatPrice(selectedSize.price)}</strong> y decidí después.
-          </p>
-        </div>
-      )}
-
-      <div class="trust-strip" role="list" aria-label="Garantías de la compra">
-        <span class="trust-item" role="listitem">{site.trust.origin}</span>
-        <span class="trust-item" role="listitem">{site.trust.delivery}</span>
-        {hasResenas && (
-          <span class="trust-item trust-item--rating" role="listitem">
-            <span class="trust-star" aria-hidden="true">★</span>
-            {resenasRating.ratingValue.toFixed(1)} en Google · {resenasRating.reviewCount} reseñas
-          </span>
-        )}
-      </div>
-
       <a href={`${site.basePath}tridentes/`} class="trident-cta">
         <span class="trident-cta-text">3 decants = {formatPrice(TRIDENT_DISCOUNT)} menos, automático</span>
         <span class="trident-cta-link">Ver cómo funciona →</span>
       </a>
 
-      <div class="product-faq">
-        <p class="product-faq-title">¿Dudas comunes?</p>
-        <Faq
-          items={[
-            { question: '¿Los decants son originales?', answer: 'Sí: cada decant se extrae de un frasco original sellado.' },
-            { question: '¿Cómo me llega el pedido?', answer: 'Entrega en mano o envío en Córdoba: lo coordinamos por WhatsApp cuando hacés el pedido.' },
-            { question: '¿Cómo pago?', answer: 'Transferencia o efectivo, también se coordina por mensaje.' },
-          ]}
-          firstOpen={false}
-          ctaHref={`${site.basePath}#preguntas-frecuentes`}
-          ctaLabel="Ver todas las preguntas frecuentes"
-          ctaVariant="link"
-        />
-      </div>
-
-      {/* Reseñas reales de Google al pie del bloque de compra: nunca arriba
-          de los CTAs para no empujarlos en mobile. */}
+      {/* Reseñas reales de Google: siguen debajo del bloque de compra para
+          no empujar el CTA, ahora sin FAQ encima (v3 §2.1). */}
       {fichaResenas.length > 0 && (
         <div class="product-reviews">
           <p class="product-reviews-title">Clientes reales en Google</p>
@@ -264,11 +272,21 @@ const restockWaMessage = buildWhatsAppLink(
           )}
         </div>
       )}
+
+      {/* El bloque "¿Dudas comunes?" se fue (v3 §2.1): repetía preguntas que
+          ya respondían el trust y el envío. Queda un link al FAQ global. */}
+      <p class="product-faq-link">
+        <a href={`${site.basePath}#preguntas-frecuentes`}>Ver todas las preguntas frecuentes →</a>
+      </p>
     </div>
   </div>
 </article>
 
 {available && selectedSize && (
+  /* La barra fija SE MUESTRA solo cuando el CTA del buybox sale de pantalla
+     por arriba (IntersectionObserver abajo): así nunca hay dos "AGREGAR"
+     a la vez (gate Paso 2). Sigue valiendo para la mitad larga de la ficha
+     (galería + ancla + descripción + notas = 2-3 pantallas más). */
   <div class="sticky-buy" data-sticky-buy data-fab-avoid role="region" aria-label="Compra rápida">
     <div class="sticky-buy-info">
       <span class="sticky-buy-name">{perfume.brand} {perfume.name}</span>
@@ -285,6 +303,19 @@ const restockWaMessage = buildWhatsAppLink(
     import { buildWhatsAppLink, formatPrice } from '@/utils/formatters';
     import { DECANT_ML, sizeStockMessage } from '@/utils/stock';
     import { syncSelectedSizeClass } from '@/utils/size-selector';
+
+    /* Observer con ciclo de vida entre view transitions (gate Paso 2 #3):
+       este módulo se ejecuta UNA vez por sesión y `onPageLoad` re-corre por
+       página; todo observer registrado acá se desconecta en
+       `astro:before-swap` para no retener el [data-buy-actions] / .desc-text
+       de la ficha anterior. */
+    const observers: { disconnect(): void }[] = [];
+    let stickyIO: IntersectionObserver | null = null;
+    document.addEventListener('astro:before-swap', () => {
+      observers.forEach((o) => o.disconnect());
+      observers.length = 0;
+      stickyIO = null;
+    });
 
     onPageLoad('product-detail', () => {
       const addBtns = Array.from(document.querySelectorAll('[data-add-to-cart]'));
@@ -311,8 +342,8 @@ const restockWaMessage = buildWhatsAppLink(
         });
       }
 
-      // Al cambiar de talle (decant ↔ frasco) se actualizan el aviso de
-      // stock, la barra fija y el link de WhatsApp sin re-render.
+      // Al cambiar de talle (decant ↔ frasco) se actualizan el precio grande,
+      // el aviso de stock, la barra fija y el link de WhatsApp sin re-render.
       if (article && sizeInputs.length > 0) {
         let sizes: { ml: number; price: number; stock: number }[] = [];
         try {
@@ -324,6 +355,8 @@ const restockWaMessage = buildWhatsAppLink(
         const waNumber = article.getAttribute('data-wa-number') || '';
         const countdown = article.querySelector('[data-stock-countdown]') as HTMLElement | null;
         const countdownTitle = article.querySelector('[data-stock-countdown-title]');
+        const bbPrice = article.querySelector('[data-bb-price]');
+        const bbPriceMl = article.querySelector('[data-bb-price-ml]');
         const stickyPrice = document.querySelector('[data-sticky-price]');
         const waBtn = article.querySelector('[data-wa-btn]');
 
@@ -340,6 +373,8 @@ const restockWaMessage = buildWhatsAppLink(
                 countdownTitle.textContent = message ?? '';
                 countdown.style.display = message ? '' : 'none';
               }
+              if (bbPrice) bbPrice.textContent = formatPrice(size.price);
+              if (bbPriceMl) bbPriceMl.textContent = `${size.ml === DECANT_ML ? 'decant' : 'frasco'} ${size.ml} ml`;
               if (stickyPrice) {
                 stickyPrice.textContent = `${formatPrice(size.price)} · ${size.ml}ml`;
               }
@@ -356,6 +391,79 @@ const restockWaMessage = buildWhatsAppLink(
           });
         });
       }
+
+      // Descripción larga: clamp de 2 líneas en mobile con "Leer más"
+      // accesible. El botón solo aparece si el texto realmente desborda, y
+      // se re-mide con ResizeObserver (gate Paso 2 #2): dispara al cambiar
+      // el viewport, al reflow y cuando la fuente variable entra y ensancha
+      // el texto (además del listener de matchMedia).
+      const descWrap = document.querySelector<HTMLElement>('[data-desc]');
+      const descText = descWrap?.querySelector<HTMLElement>('.desc-text') ?? null;
+      const descToggle = descWrap?.querySelector<HTMLButtonElement>('[data-desc-toggle]') ?? null;
+      if (descWrap && descText && descToggle) {
+        const overflows = () => {
+          // Mide con el clamp activo: si el scrollHeight pasa el clientHeight,
+          // hay texto escondido.
+          return descText.scrollHeight - descText.clientHeight > 4;
+        };
+        const isMobile = window.matchMedia('(max-width: 1023px)');
+        const syncToggle = () => {
+          if (!isMobile.matches) {
+            descToggle.hidden = true;
+            descWrap!.dataset.open = 'true';
+            return;
+          }
+          const open = descWrap!.dataset.open === 'true';
+          descToggle.hidden = !open && !overflows();
+        };
+        descWrap.dataset.open = 'false';
+        syncToggle();
+        bindOnce(descToggle, (el) => {
+          el.addEventListener('click', () => {
+            const open = descWrap!.dataset.open === 'true';
+            descWrap!.dataset.open = open ? 'false' : 'true';
+            el.setAttribute('aria-expanded', String(!open));
+            el.textContent = !open ? 'Leer menos' : 'Leer más';
+            syncToggle();
+          });
+        });
+        // El cambio mobile↔desktop sí debe re-abrir/cerrar el estado.
+        isMobile.addEventListener('change', () => {
+          if (!isMobile.matches) descWrap.dataset.open = 'true';
+          else if (descToggle.hidden) descWrap.dataset.open = 'false';
+          syncToggle();
+        });
+        if ('ResizeObserver' in window) {
+          let raf = 0;
+          const ro = new ResizeObserver(() => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(syncToggle);
+          });
+          ro.observe(descText);
+          observers.push(ro);
+        }
+      }
+
+      // Barra fija de compra: solo visible cuando el CTA del buybox salió de
+      // pantalla por arriba. Sin IO (WebViews viejos) la barra se queda como
+      // siempre visible: fallback conservador. El observer se desconecta en
+      // `astro:before-swap` (lista `observers`, arriba) (gate Paso 2 #3).
+      const sticky = document.querySelector<HTMLElement>('[data-sticky-buy]');
+      const buyActions = document.querySelector<HTMLElement>('[data-buy-actions]');
+      if (sticky && buyActions && 'IntersectionObserver' in window) {
+        stickyIO?.disconnect();
+        stickyIO = new IntersectionObserver(
+          ([entry]) => {
+            // "Escondió para arriba" = no intersecta y su borde superior ya
+            // pasó el techo del viewport.
+            const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+            sticky.classList.toggle('is-visible', show);
+          },
+          { threshold: 0 }
+        );
+        stickyIO.observe(buyActions);
+        observers.push(stickyIO);
+      }
     });
   </script>
 
@@ -366,7 +474,10 @@ const restockWaMessage = buildWhatsAppLink(
      esta reserva de contenido y el banner de cookies, y la propia barra
      lo declara como min-height para que las tres partes no se desincronicen. */
   @media (max-width: 1023px) {
-    body:has([data-sticky-buy]) .whatsapp-fab {
+    /* El FAB se corre arriba solo MIENTRAS la barra está mostrada
+       (`is-visible`, IO abajo); arriba de la ficha, con el buybox a la
+       vista, el FAB vuelve a su esquina de siempre. */
+    body:has(.sticky-buy.is-visible) .whatsapp-fab {
       bottom: 96px;
     }
     body:has([data-sticky-buy]) main {
@@ -377,45 +488,67 @@ const restockWaMessage = buildWhatsAppLink(
 
 <style>
   .product-detail {
-    padding: var(--spacing-stack-lg) 0;
+    /* Aire superior compacto: el buybox necesita entrar en el primer screen
+       (v3 §3.1). El hero-text de otras páginas no aplica acá. */
+    padding: var(--spacing-stack-sm) 0 var(--spacing-stack-lg);
   }
 
   .product-detail-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--spacing-stack-lg);
+    gap: var(--spacing-stack-md);
   }
 
   @media (min-width: 1024px) {
-    /* Padding superior compacto: con la galería agrandada (+20%), los 80px
-       originales dejaban la base 36px bajo el pliegue en la vista inicial. */
     .product-detail {
       padding-top: var(--spacing-stack-md);
     }
 
+    /* PC: galería a la izquierda, buybox a la derecha, contenido largo debajo
+       a todo el ancho (decant↔frasco, descripción, notas, tridente, reseñas). */
     .product-detail-grid {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'gallery buybox'
+        'extra extra';
       align-items: start;
+      gap: var(--spacing-stack-md);
     }
 
-    /* La galería acompaña el scroll de la columna de info: elimina el
-       hueco vacío que quedaba debajo de la imagen en desktop. */
     .product-detail-gallery {
-      position: sticky;
-      top: calc(var(--header-height) + 24px);
+      grid-area: gallery;
+    }
+
+    .buybox {
+      grid-area: buybox;
+    }
+
+    .product-detail-extra {
+      grid-area: extra;
+      max-width: 920px;
+      margin-inline: auto;
     }
   }
 
-  .product-detail-info {
+  /* ---------------- Buybox ---------------- */
+  .buybox {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-stack-md);
+    gap: var(--spacing-stack-sm);
+  }
+
+  /* ≤1023: aire algo más compacto; el budget vertical del primer screen es
+     del CTA, no del marketing (v3 §3.1). */
+  @media (max-width: 1023px) {
+    .buybox {
+      gap: 16px;
+    }
   }
 
   .product-detail-header {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   /* Nombre + chip SIN STOCK en la misma línea visual: si el nombre es largo
@@ -438,7 +571,7 @@ const restockWaMessage = buildWhatsAppLink(
      el layout de PC (el FAB vive en el margen vacío de la grilla). */
   @media (max-width: 1023px) {
     .product-detail-header {
-      padding-right: 80px;
+      padding-right: 72px;
     }
   }
 
@@ -468,6 +601,16 @@ const restockWaMessage = buildWhatsAppLink(
     }
   }
 
+  /* ≤360: los nombres largos ("CLUB DE NUIT INTENSE MAN") ocupaban 4 líneas
+     a 28 px y empujaban el CTA de reposición bajo el pliegue en 320×568.
+     24 px lo deja en 3 y la decisión vuelve a entrar en la primera pantalla. */
+  @media (max-width: 360px) {
+    .product-detail-name {
+      font-size: var(--font-headline-md-size);
+      letter-spacing: var(--font-headline-md-tracking);
+    }
+  }
+
   .product-detail-family {
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
@@ -475,15 +618,224 @@ const restockWaMessage = buildWhatsAppLink(
     margin: 0;
   }
 
+  /* Precio grande del talle elegido. 28 px en mobile, 32 en PC: el número
+     que decide (v3 §3.1). El JS lo reescribe al cambiar de talle. */
+  .bb-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .bb-price {
+    font-family: var(--font-family);
+    font-size: var(--font-headline-lg-mobile-size);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: var(--color-primary);
+  }
+
+  @media (min-width: 641px) {
+    .bb-price {
+      font-size: var(--font-headline-lg-size);
+    }
+  }
+
+  .bb-price-ml {
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  .product-detail-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    /* 20 → 16: cada px de arriba del CTA cuenta en el primer screen. */
+    padding: 16px 0;
+    border-top: var(--border-width) solid var(--color-outline-variant);
+    border-bottom: var(--border-width) solid var(--color-outline-variant);
+  }
+
+  .product-detail-actions {
+    display: flex;
+    padding-top: 4px;
+  }
+
+  .product-detail-actions .product-detail-add-btn,
+  .product-detail-actions .product-detail-restock-btn {
+    width: 100%;
+    height: auto;
+    min-height: 52px;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 641px) {
+    .product-detail-actions .btn--lg {
+      padding: 12px 16px;
+    }
+  }
+
+  /* WhatsApp como link secundario de una línea: deja de ser el segundo
+     botón gigante que competía con "Agregar" (v3 §2.5). */
+  .bb-wa-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    color: var(--color-on-surface-variant);
+    text-decoration: underline;
+    text-decoration-color: var(--color-outline-variant);
+    text-underline-offset: 3px;
+    transition: color var(--transition-duration) var(--transition-easing),
+      text-decoration-color var(--transition-duration) var(--transition-easing);
+  }
+
+  .bb-wa-link:hover {
+    color: var(--color-primary);
+    text-decoration-color: var(--color-primary);
+  }
+
+  .bb-wa-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--border-radius);
+  }
+
+  /* Confianza en una línea: rating real + origen + entrega (los strings del
+     config). En mobile ocupa lo que ocupen dos frases cortas: aire mínimo. */
+  .bb-trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+    text-align: center;
+  }
+
+  .bb-trust span + span::before {
+    content: '·';
+    margin-right: 10px;
+    color: var(--color-outline-variant);
+  }
+
+  .trust-star {
+    color: var(--color-primary);
+    font-size: 14px;
+  }
+
+  /* ---------------- Galería ---------------- */
+  .product-detail-gallery {
+    min-width: 0;
+  }
+
+  /* ---------------- Extra (debajo de la decisión) ---------------- */
+  .product-detail-extra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-stack-md);
+  }
+
+  .price-anchor {
+    padding: var(--spacing-stack-sm) var(--spacing-stack-md);
+    background-color: var(--color-surface-container-high);
+    border: var(--border-width) solid var(--color-outline-variant);
+    border-radius: var(--border-radius);
+  }
+
+  .price-anchor-text {
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    line-height: var(--font-body-md-line-height);
+    color: var(--color-on-surface-variant);
+    margin: 0;
+  }
+
+  .price-anchor-text strong {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  /* Segunda línea del ancla decant ↔ frasco: los dos precios con su $/ml. */
+  .price-anchor-compare {
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    line-height: var(--font-body-md-line-height);
+    letter-spacing: var(--font-body-md-tracking);
+    color: var(--color-on-surface-variant);
+    margin: 8px 0 0;
+  }
+
+  .price-anchor-compare strong {
+    color: var(--color-on-surface);
+    font-weight: 600;
+  }
+
+  .price-anchor-sep {
+    margin: 0 8px;
+    color: var(--color-primary);
+  }
+
+  /* ---------------- Descripción ---------------- */
   .product-detail-description {
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
     line-height: var(--font-body-md-line-height);
     letter-spacing: var(--font-body-md-tracking);
     color: var(--color-on-surface-variant);
+  }
+
+  .desc-text {
     margin: 0;
   }
 
+  /* Mobile: el texto largo se recorta a 2 líneas hasta que se abre. En PC
+     (y con [data-open="true"]) se muestra completo. */
+  @media (max-width: 1023px) {
+    .product-detail-description[data-open='false'] .desc-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+    }
+  }
+
+  .desc-toggle {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    background: transparent;
+    border: none;
+    color: var(--color-primary);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .desc-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* ---------------- Notas ---------------- */
   .product-detail-notes {
     border-top: var(--border-width) solid var(--color-outline-variant);
     padding-top: var(--spacing-stack-md);
@@ -560,138 +912,11 @@ const restockWaMessage = buildWhatsAppLink(
     color: var(--color-on-surface);
   }
 
-  .product-detail-selector {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: var(--spacing-stack-md) 0;
-    border-top: var(--border-width) solid var(--color-outline-variant);
-    border-bottom: var(--border-width) solid var(--color-outline-variant);
-  }
-
-  .product-detail-actions {
-    display: flex;
-    gap: 12px;
-    padding-top: var(--spacing-stack-sm);
-    align-items: stretch;
-  }
-
-  /* En PC "CONSULTAR POR WHATSAPP" no entra en una línea y el
-     `btn--wrap` lo deja más alto que el primario (52px fijos).
-     Ambos en auto + stretch => misma altura, texto centrado. */
-  .product-detail-actions .product-detail-add-btn,
-  .product-detail-actions .product-detail-restock-btn,
-  .product-detail-actions .product-detail-wa-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    height: auto;
-    min-height: 52px;
-    text-align: center;
-    line-height: 1.25;
-  }
-
-  @media (min-width: 641px) {
-    .product-detail-actions .btn--lg {
-      padding: 12px 16px;
-    }
-  }
-
-  .price-anchor {
-    padding: var(--spacing-stack-sm) var(--spacing-stack-md);
-    background-color: var(--color-surface-container-high);
-    border: var(--border-width) solid var(--color-outline-variant);
-    border-radius: var(--border-radius);
-  }
-
-  .price-anchor-text {
-    font-family: var(--font-family);
-    font-size: var(--font-body-md-size);
-    line-height: var(--font-body-md-line-height);
-    color: var(--color-on-surface-variant);
-    margin: 0;
-  }
-
-  .price-anchor-text strong {
-    color: var(--color-primary);
-    font-weight: 600;
-  }
-
-  /* Segunda línea del ancla decant ↔ frasco: los dos precios con su $/ml. */
-  .price-anchor-compare {
-    font-family: var(--font-family);
-    font-size: var(--font-body-md-size);
-    line-height: var(--font-body-md-line-height);
-    letter-spacing: var(--font-body-md-tracking);
-    color: var(--color-on-surface-variant);
-    margin: 8px 0 0;
-  }
-
-  .price-anchor-compare strong {
-    color: var(--color-on-surface);
-    font-weight: 600;
-  }
-
-  .price-anchor-sep {
-    margin: 0 8px;
-    color: var(--color-primary);
-  }
-
-  /* Trust strip: tres garantías cortas bajo los CTAs. Uppercase label como
-     el resto de la ficha; check en dorado, la estrella solo en la línea
-     de rating. */
-  .trust-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    padding: var(--spacing-stack-sm) var(--spacing-stack-md);
-    background-color: var(--color-surface-container-high);
-    border: var(--border-width) solid var(--color-outline-variant);
-    border-radius: var(--border-radius);
-  }
-
-  .trust-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-family: var(--font-family);
-    font-size: var(--font-label-sm-size);
-    font-weight: var(--font-label-sm-weight);
-    line-height: var(--font-label-sm-line-height);
-    letter-spacing: var(--font-label-sm-tracking);
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-  }
-
-  .trust-item::before {
-    content: '✓';
-    color: var(--color-primary);
-    flex-shrink: 0;
-  }
-
-  .trust-item--rating::before {
-    content: none;
-  }
-
-  .trust-star {
-    color: var(--color-primary);
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-
-  @media (max-width: 640px) {
-    .trust-strip {
-      flex-direction: column;
-      gap: 8px;
-    }
-  }
-
   .stock-countdown {
     display: flex;
     flex-direction: column;
     gap: 4px;
     padding: var(--spacing-stack-sm) var(--spacing-stack-md);
-    margin-top: var(--spacing-stack-sm);
     background-color: var(--color-surface-container-high);
     border: var(--border-width) solid var(--color-error);
     border-radius: var(--border-radius);
@@ -705,13 +930,9 @@ const restockWaMessage = buildWhatsAppLink(
     margin: 0;
   }
 
-  @media (max-width: 640px) {
-    .product-detail-actions {
-      flex-direction: column;
-    }
-  }
-
-  /* Barra de compra fija: solo mobile, solo cuando hay stock. */
+  /* Barra de compra fija: solo mobile, solo cuando hay stock. Arranca
+     escondida; `is-visible` la sube cuando el CTA del buybox salió por
+     arriba (IO en el script). */
   .sticky-buy {
     display: none;
   }
@@ -733,6 +954,18 @@ const restockWaMessage = buildWhatsAppLink(
          rendered + 12 + 1 borde): el banner de cookies despeja el CTA con
          la misma variable. Si el botón cambia de alto, ajustarla acá. */
       min-height: calc(var(--sticky-buy-height) + env(safe-area-inset-bottom, 0px));
+      /* Fuera de pantalla por defecto: sin CTA duplicado cuando el buybox
+         está a la vista. reduced-motion globally apaga el slide (global.css). */
+      transform: translateY(105%);
+      visibility: hidden;
+      transition: transform var(--transition-duration) var(--transition-easing),
+        visibility 0s linear var(--transition-duration);
+    }
+
+    .sticky-buy.is-visible {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--transition-duration) var(--transition-easing);
     }
 
     .sticky-buy-info {
@@ -766,13 +999,13 @@ const restockWaMessage = buildWhatsAppLink(
     }
   }
 
+  /* ---------------- Tridente / reseñas / FAQ ---------------- */
   .trident-cta {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     padding: var(--spacing-stack-md);
-    margin-top: var(--spacing-stack-sm);
     background-color: var(--color-surface-container-high);
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: var(--border-radius);
@@ -800,26 +1033,9 @@ const restockWaMessage = buildWhatsAppLink(
     color: var(--color-primary);
   }
 
-  .product-faq {
-    padding-top: var(--spacing-stack-sm);
-    border-top: var(--border-width) solid var(--color-outline-variant);
-  }
-
-  .product-faq-title {
-    font-family: var(--font-family);
-    font-size: var(--font-label-sm-size);
-    font-weight: var(--font-label-sm-weight);
-    letter-spacing: var(--font-label-sm-tracking);
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-    margin: 0 0 12px;
-  }
-
-  /* Reseñas reales al pie del bloque de compra (después de la FAQ): en
-     mobile nunca empujan los CTAs porque van por debajo de ellos. */
   .product-reviews {
-    padding-top: var(--spacing-stack-sm);
     border-top: var(--border-width) solid var(--color-outline-variant);
+    padding-top: var(--spacing-stack-md);
   }
 
   .product-reviews-title {
@@ -850,7 +1066,7 @@ const restockWaMessage = buildWhatsAppLink(
     gap: 8px;
     margin: 0;
     padding: var(--spacing-stack-sm);
-    border: var(--border-width) solid var(--color-outline-variant);
+    border: var(--border-width) solid var(--color-card-border);
     border-radius: var(--border-radius);
     background-color: var(--color-surface-container);
   }
@@ -879,8 +1095,10 @@ const restockWaMessage = buildWhatsAppLink(
   }
 
   .product-reviews-link {
-    display: inline-block;
-    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
     font-family: var(--font-family);
     font-size: var(--font-label-sm-size);
     font-weight: var(--font-label-sm-weight);
@@ -894,5 +1112,26 @@ const restockWaMessage = buildWhatsAppLink(
   .product-reviews-link:hover {
     color: var(--color-primary-container);
     border-color: var(--color-primary-container);
+  }
+
+  /* Cierre: un solo link al FAQ global (el bloque de 3 preguntas de la ficha
+     se cayó, v3 §2.1). */
+  .product-faq-link {
+    text-align: center;
+    margin: 0;
+    padding-top: var(--spacing-stack-sm);
+    border-top: var(--border-width) solid var(--color-outline-variant);
+  }
+
+  .product-faq-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

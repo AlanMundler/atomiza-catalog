@@ -12,9 +12,12 @@ interface Props {
 const { sizes, selectedSize } = Astro.props;
 ---
 
-{/* El fieldset+legend ya agrupa los radios nativos; el role explícito se
-    mantiene porque el test de accesibilidad lo exige y no cambia la semántica. */}
-<fieldset class="size-selector" role="radiogroup">
+{/* El fieldset+legend ya da el agrupamiento accesible (el legend es el
+    nombre); role="radiogroup" explícito se sacó (gate Paso 2 #6): sobre
+    <fieldset> el rol explícito pisa el implícito del grupo nativo y el
+    nombre del legend deja de asociarse en algunos AT. Los radios reales
+    ya se agrupan por `name="size"`. */}
+<fieldset class="size-selector">
   <legend class="size-selector-label">Tamaño</legend>
   <div class="size-selector-options">
     {sizes.map((size) => {
@@ -71,6 +74,8 @@ const { sizes, selectedSize } = Astro.props;
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+    /* Con un solo talle la fila no queda rara pegada a la izquierda. */
+    justify-content: center;
   }
 
   .size-option {
@@ -79,13 +84,20 @@ const { sizes, selectedSize } = Astro.props;
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 16px 20px;
+    padding: 16px 12px;
     background-color: var(--color-surface-container);
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: var(--border-radius);
     cursor: pointer;
     transition: all var(--transition-duration) var(--transition-easing);
-    min-width: 80px;
+    /* Basis 0 + grow: los dos talles comparten SIEMPRE una línea (con
+       min-width:80 y wrap implícito, en 320/375 caían en dos filas y el
+       selector sumaba ~140 px que empujaban el CTA fuera del primer
+       screen; v3 §3.1). */
+    flex: 1 1 0;
+    min-width: 0;
+    /* Con un solo talle la caja no se estira a todo el ancho. */
+    max-width: 200px;
   }
 
   .size-option:hover:not(.size-option--unavailable) {

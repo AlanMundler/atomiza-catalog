@@ -11,23 +11,8 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   class="order-modal"
 >
   <div class="order-modal-content">
-    <nav class="order-stepper" aria-label="Pasos del pedido">
-      <ol class="stepper-list">
-        <li class="stepper-item stepper-item--done">
-          <span class="stepper-circle" aria-hidden="true">1</span>
-          <span class="stepper-label">Carrito</span>
-        </li>
-        <li class="stepper-item stepper-item--current" aria-current="step">
-          <span class="stepper-circle" aria-hidden="true">2</span>
-          <span class="stepper-label">Datos</span>
-        </li>
-        <li class="stepper-item">
-          <span class="stepper-circle" aria-hidden="true">3</span>
-          {/* "Envío" mentía: el envío se coordina fuera, en WhatsApp/Instagram. */}
-          <span class="stepper-label">Enviar</span>
-        </li>
-      </ol>
-    </nav>
+    {/* El stepper de utilería ("1 Carrito · 2 Datos · 3 Enviar") se cayó
+        (v3 §2.2): prometía 3 pasos donde hay 2 pantallas y comía 90 px. */}
     <p class="order-modal-text">Completá tus datos y elegí cómo recibís y cómo pagás el pedido.</p>
 
     <div class="form-group">
@@ -59,6 +44,11 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     </div>
 
     <p class="form-error" id="order-form-error" data-form-error hidden role="alert"></p>
+
+    <!-- Resumen legible del pedido (v3 §3.2): reemplaza la necesidad de
+         abrir el textarea crudo para revisar qué estás pagando. Lo llena
+         el JS con el carrito resuelto contra el catálogo vivo. -->
+    <div class="order-brief" data-order-brief role="status" hidden></div>
 
     <div class="form-group">
       <span class="form-label" id="order-delivery-label">Entrega</span>
@@ -164,6 +154,7 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     generateOrderText,
     buildWhatsAppLink,
     resolveCartItems,
+    orderBrief,
     DEFAULT_DELIVERY,
     DEFAULT_PAYMENT,
   } from '@/utils/formatters';
@@ -252,6 +243,39 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     if (preview) {
       preview.value = await buildOrderText();
       autoResizePreview();
+    }
+    await refreshBrief();
+  }
+
+  /**
+   * Resumen legible de 1-2 líneas para el paso de la decisión (v3 §3.2):
+   * "3 productos · $18.000 − $2.000 = $16.000" + aviso si algo quedó sin
+   * stock. La cuenta y la matemática viven en `orderBrief()` (formatters,
+   * pura y testeada); los datos contra el catálogo vivo.
+   */
+  let briefEl: HTMLElement | null = null;
+  async function refreshBrief(): Promise<void> {
+    if (!briefEl) return;
+    try {
+      const resolved = resolveCartItems(getCart().items, await getPerfumesMap());
+      const { line, note } = orderBrief(resolved);
+      if (!line) {
+        briefEl.hidden = true;
+        return;
+      }
+      const strong = document.createElement('strong');
+      strong.textContent = line;
+      briefEl.replaceChildren(strong);
+      if (note) {
+        const noteEl = document.createElement('span');
+        noteEl.className = 'order-brief-note';
+        noteEl.textContent = note;
+        briefEl.appendChild(noteEl);
+      }
+      briefEl.hidden = false;
+    } catch {
+      // Sin catálogo no se puede resumir: el preview igual muestra el detalle.
+      briefEl.hidden = true;
     }
   }
 
@@ -386,6 +410,7 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     contactInput = modal.querySelector('#customer-contact') as HTMLInputElement | null;
     preview = modal.querySelector('#order-preview') as HTMLTextAreaElement | null;
     previewDetails = modal.querySelector('.order-preview-details') as HTMLDetailsElement | null;
+    briefEl = modal.querySelector('[data-order-brief]') as HTMLElement | null;
     const whatsappBtn = modal.querySelector('[data-send-whatsapp]') as HTMLElement | null;
     const instagramBtn = modal.querySelector('[data-send-instagram]') as HTMLElement | null;
     copyBtn = modal.querySelector('[data-copy-order]') as HTMLElement | null;
@@ -473,6 +498,9 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   :global(#order-modal .modal-content) {
     scrollbar-width: thin;
     scrollbar-color: var(--color-outline-variant) transparent;
+    /* 24 → 0 abajo: la barra sticky del CTA llega flush al borde del dialog
+       (su propio padding interno cubre el aire; gate Paso 2 #5a). */
+    padding-bottom: 0;
   }
 
   :global(#order-modal .modal-content::-webkit-scrollbar) {
@@ -720,14 +748,70 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     width: 100%;
   }
 
+  /* Resumen legible del pedido (v3 §3.2): la cuenta clara antes de
+     entregar/pagar, sin abrir el textarea. Caja del sistema: superficie
+     alta, borde de card, total en dorado. */
+  .order-brief {
+    padding: 10px 14px;
+    background-color: var(--color-surface-container-high);
+    border: var(--border-width) solid var(--color-card-border);
+    border-radius: var(--border-radius);
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    line-height: 1.5;
+    color: var(--color-on-surface);
+    text-align: center;
+  }
+
+  .order-brief[hidden] {
+    display: none;
+  }
+
+  .order-brief strong {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .order-brief-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+  }
+
   /* Un solo CTA principal: WhatsApp grande y a lo ancho. Instagram y
      Copiar mensaje pasan a una fila secundaria discreta (el peso visual
-     que antes tenían los tres repartidos ahora concentra la acción). */
+     que antes tenían los tres repartidos ahora concentra la acción).
+     Además queda STICKY al fondo del scroll del dialog (v3 §3.2): en 375
+     el botón "Enviar por WhatsApp" aparecía cortado sin pista de scroll.
+     La compensación de padding vive en `#order-modal .modal-content`
+     (padding-bottom: 0) para que la barra ocupe el ancho completo. */
   .order-modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 4px;
+    /* -24 px laterales: el scroll del modal tiene padding 24; la barra lo
+       anula para llegar de borde a borde. El flush de abajo se logra con
+       `padding-bottom: 0` en el contenido (arriba), no con margen negativo
+       (en un flex item el margen negativo de abajo no estira la caja). */
+    margin: 4px -24px 0;
+    padding: 16px 24px 24px;
+    background-color: var(--color-surface-container);
+    border-top: var(--border-width) solid var(--color-outline-variant);
+  }
+
+  /* Pantallas muy bajas (proxy de teclado virtual abierto: ~300 px útiles):
+     la barra mide ~250 px y un sticky más alto que el scrollport no tiene
+     dónde pinarse (Chrome la deja en su posición de flujo y el CTA cae
+     fuera). En ese contexto mejor estática: es lo último del contenido, se
+     llega scrolleando y nada queda tapado. */
+  @media (max-height: 480px) {
+    .order-modal-actions {
+      position: static;
+    }
   }
 
   .order-modal-actions .order-modal-btn {
@@ -756,14 +840,26 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   .order-modal-actions-secondary .order-modal-btn--alt {
     width: auto;
     min-width: 0;
-    /* 38 → 44 px de alto: secundarios también alcanzan el mínimo táctil (v3 §5.4). */
+    /* 38 → 44 px de alto: secundarios también alcanzan el mínimo táctil (v3 §5.4).
+       Padding horizontal 14 → 10: en la barra sticky de 375/320 px "Copia
+       mensaje" se truncaba a "Copia mens…"; con 10 entra completo. */
     min-height: 44px;
     height: auto;
-    padding: 6px 14px;
+    padding: 6px 10px;
     gap: 6px;
     justify-content: center;
     font-size: 12px;
     opacity: 0.9;
+  }
+
+  /* ≤359 (320 px reales): dos botones + iconos no caben ni con padding
+     mínimo; se apilan en una columna centrada (cada uno conserva sus 44 px
+     y el label completo, sin ellipsis). */
+  @media (max-width: 359px) {
+    .order-modal-actions-secondary {
+      grid-template-columns: max-content;
+      justify-content: center;
+    }
   }
 
   .order-modal-btn-icon {
@@ -796,104 +892,7 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     color: var(--color-primary);
   }
 
-  /* Stepper visual */
-  .order-stepper {
-    margin-bottom: var(--spacing-stack-md);
-  }
-
-  .stepper-list {
-    display: flex;
-    justify-content: space-between;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    position: relative;
-  }
-
-  .stepper-list::before {
-    content: '';
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    height: 2px;
-    background-color: var(--color-outline-variant);
-    z-index: 0;
-  }
-
-  .stepper-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    position: relative;
-    z-index: 1;
-  }
-
-  .stepper-circle {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-family);
-    font-size: var(--font-label-sm-size);
-    font-weight: var(--font-label-sm-weight);
-    letter-spacing: var(--font-label-sm-tracking);
-    text-transform: uppercase;
-    background-color: var(--color-surface-container-high);
-    border: var(--border-width) solid var(--color-outline-variant);
-    color: var(--color-on-surface-variant);
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .stepper-label {
-    font-family: var(--font-family);
-    /* 11 → 12 px base (y 10 → 11 en ≤479): legible sin comerse el modal (v3 §5.2). */
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  .stepper-item--done .stepper-circle {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-on-primary);
-  }
-
-  .stepper-item--done .stepper-label {
-    color: var(--color-primary);
-  }
-
-  .stepper-item--current .stepper-circle {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-on-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent);
-  }
-
-  .stepper-item--current .stepper-label {
-    color: var(--color-primary);
-    font-weight: 600;
-  }
-
-  @media (max-width: 479px) {
-    .stepper-circle {
-      width: 28px;
-      height: 28px;
-      font-size: 10px;
-    }
-    .stepper-label {
-      /* 10 → 11 px (v3 §5.2): 11 en todas las anchuras, no desborda
-         ("ENVIAR" a 11 px pesa ~55 px y cada tramo del stepper tiene ≥80). */
-      font-size: 11px;
-    }
-  }
+  /* (el bloque de CSS del stepper se eliminó junto con su markup, v3 §2.2) */
 
   @media (max-width: 640px) {
     .order-modal-btn--main {
