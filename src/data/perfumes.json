@@ -1204,12 +1204,12 @@
         },
         {
           "ml": 100,
-          "price": 75000,
+          "price": 80000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 75000
+      "originalPrice": 80000
     },
     {
       "id": "badee-al-oud-sublime",
@@ -1249,12 +1249,12 @@
         },
         {
           "ml": 100,
-          "price": 75000,
+          "price": 80000,
           "stock": 1
         }
       ],
       "featured": true,
-      "originalPrice": 75000
+      "originalPrice": 80000
     },
     {
       "id": "hayaati-florence",
@@ -1600,12 +1600,12 @@
         },
         {
           "ml": 100,
-          "price": 60000,
+          "price": 65000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 65000
+      "originalPrice": 70000
     },
     {
       "id": "turathi-blue",
@@ -1686,12 +1686,12 @@
         },
         {
           "ml": 100,
-          "price": 60000,
+          "price": 65000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 60000
+      "originalPrice": 65000
     },
     {
       "id": "so-candid",
@@ -2079,12 +2079,12 @@
         },
         {
           "ml": 100,
-          "price": 75000,
+          "price": 85000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 80000
+      "originalPrice": 90000
     },
     {
       "id": "pacific-aura",
@@ -2417,12 +2417,12 @@
         },
         {
           "ml": 100,
-          "price": 55000,
+          "price": 60000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 60000
+      "originalPrice": 65000
     },
     {
       "id": "ameerat-al-arab-prive-rose",
@@ -2552,12 +2552,12 @@
         },
         {
           "ml": 100,
-          "price": 65000,
+          "price": 70000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 65000
+      "originalPrice": 70000
     },
     {
       "id": "tropical-vibe",
