@@ -88,33 +88,6 @@ export function cartTotals(resolved: ResolvedCartItem[]): CartTotals {
 }
 
 /**
- * Resumen legible del pedido para el modal (v3 §3.2 / gate Paso 2 #1).
- * Función pura para ser testeable sin DOM. OJO con la trampa de
- * `cartTotals.orderableCount`: esa cuenta solo DECANTS (es la métrica del
- * tridente); acá el conteo que ve el cliente es la cantidad TOTAL de
- * unidades disponibles (1 decant + 1 frasco = "2 productos", coherente
- * con la suma que se muestra al lado).
- */
-export function orderBrief(resolved: ResolvedCartItem[]): { line: string; note: string | null } {
-  const available = resolved.filter((r) => r.available);
-  const units = available.reduce((n, r) => n + r.quantity, 0);
-  if (units === 0) return { line: '', note: null };
-  const { subtotal, discount, total } = cartTotals(resolved);
-  const math = discount > 0
-    ? `${formatPrice(subtotal)} − ${formatPrice(discount)} = ${formatPrice(total)}`
-    : formatPrice(total);
-  const line = `${units} ${units === 1 ? 'producto' : 'productos'} · ${math}`;
-  const skipped = resolved.length - available.length;
-  const note =
-    skipped === 1
-      ? '1 quedó sin stock y no se cuenta'
-      : skipped > 1
-        ? `${skipped} quedaron sin stock y no se cuentan`
-        : null;
-  return { line, note };
-}
-
-/**
  * Resuelve cada item del carrito contra el catálogo vivo: precio y stock
  * SIEMPRE salen del catálogo, no del snapshot del carrito (que puede estar
  * desactualizado o alterado). La cantidad se recorta al stock disponible y

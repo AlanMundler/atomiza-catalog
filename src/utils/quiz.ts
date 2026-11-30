@@ -187,10 +187,7 @@ function score(perfume: Perfume, answers: QuizAnswers): number {
   return profile ? profileScore(perfume, profile, answers) : keywordScore(perfume, answers);
 }
 
-// Devuelve las mejores recomendaciones para las respuestas dadas (v3 §6D:
-// hasta 3, no 1). El orden del sort ya es determinístico (score → featured →
-// precio → nombre); los que pasan el filtro de stock y género son candidatos
-// aunque haya menos de 3: la página muestra los que haya.
+// Devuelve la unica recomendacion para las respuestas dadas.
 export function recommendPerfumes(answers: QuizAnswers, perfumes: Perfume[]): Perfume[] {
   return perfumes
     .filter((perfume) => {
@@ -210,7 +207,7 @@ export function recommendPerfumes(answers: QuizAnswers, perfumes: Perfume[]): Pe
       if (priceDiff !== 0) return priceDiff;
       return a.name.localeCompare(b.name, 'es');
     })
-    .slice(0, 3);
+    .slice(0, 1);
 }
 
 const STYLE_PHRASE: Record<Style, string> = {

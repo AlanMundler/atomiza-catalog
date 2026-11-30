@@ -17,8 +17,7 @@ const total = quizQuestions.length;
       <header class="quiz-header">
         <h1 id="quiz-title" class="quiz-title" tabindex="-1">Encontrá tu perfume</h1>
         <p class="quiz-subtitle">
-          Cinco preguntas cortas y te dejamos hasta tres recomendaciones, elegidas de lo que
-        tenemos en stock.
+          Cinco preguntas cortas y te dejamos una sola recomendación, elegida de lo que tenemos en stock.
         </p>
       </header>
 
@@ -223,15 +222,9 @@ import type { Perfume } from '@/data/types';
       }
 
       const reason = recommendationReason(answers as QuizAnswers);
-      results.forEach((perfume, index) => {
-        // Solo el primero lleva el "por qué" completo; los demás se muestran
-        // como variantes compactas por CSS (quiz-card.ts se usa sin cambios).
-        resultList!.appendChild(resultCard(perfume, index === 0 ? reason : ''));
+      results.forEach((perfume) => {
+        resultList!.appendChild(resultCard(perfume, reason));
       });
-      const resultsHeading = resultSection!.querySelector<HTMLElement>('.quiz-result-title');
-      if (resultsHeading) {
-        resultsHeading.textContent = results.length > 1 ? 'Tus recomendaciones' : 'Tu recomendación';
-      }
 
       // Analytics: quiz_complete con la primera recomendación
       document.dispatchEvent(new CustomEvent('analytics:quiz_complete', {
@@ -432,18 +425,6 @@ import type { Perfume } from '@/data/types';
     text-transform: uppercase;
     color: var(--color-on-surface);
     margin: 0 0 var(--spacing-stack-sm);
-    overflow-wrap: anywhere;
-  }
-
-  /* En celu "Tus recomendaciones" a 32 px desbordaba el container (v3 §6D);
-     además se achica el aire bajo el título para que los 3 add cerrados
-     entren en el pliegue. */
-  @media (max-width: 639px) {
-    .quiz-result-title {
-      font-size: var(--font-headline-md-size);
-      letter-spacing: var(--font-headline-md-tracking);
-      margin-bottom: 12px;
-    }
   }
 
   .quiz-result-title:focus {
@@ -458,9 +439,6 @@ import type { Perfume } from '@/data/types';
   }
 
   .quiz-result-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
     margin-bottom: var(--spacing-stack-md);
   }
 
@@ -729,138 +707,5 @@ import type { Perfume } from '@/data/types';
     text-align: center;
     max-width: 480px;
     margin-inline: auto;
-  }
-
-  /* ==========================================================================
-    Resultados 2° y 3° (v3 §6D): el DOM lo sigue generando `quiz-card.ts`
-    sin cambios; acá se recompone con CSS una variante COMPACTA (foto chica,
-    nombre, precio/stock y "Agregar" en una fila) para que las tres
-    sugerencias queden a un scroll corto en 375. El primero conserva el
-    card completo con su "por qué".
-    ========================================================================== */
-  .quiz-result-card:nth-child(n+2) {
-    box-shadow: none;
-    border-color: var(--color-outline-variant);
-    flex-direction: row;
-    align-items: center;
-    animation: none;
-  }
-
-  .quiz-result-card:nth-child(n+2):hover {
-    box-shadow: none;
-    border-color: var(--color-primary);
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-media {
-    flex: 0 0 72px;
-    align-self: stretch;
-    aspect-ratio: 1;
-    border-bottom: none;
-    border-right: var(--border-width) solid var(--color-outline-variant);
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-media img {
-    padding: 4px;
-  }
-
-  .quiz-result-card:nth-child(n+2):hover .quiz-result-media img {
-    transform: none;
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-body {
-    /* Una columna por fila (nombre / precio+stock / Agregar / Ver detalle):
-       en dos columnas el bloque meta de ~180 px se comía el nombre y el
-       botón en 375. */
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 2px;
-    padding: 8px 12px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-eyebrow,
-  .quiz-result-card:nth-child(n+2) .quiz-result-reason,
-  .quiz-result-card:nth-child(n+2) .quiz-result-divider,
-  .quiz-result-card:nth-child(n+2) .quiz-result-wa,
-  .quiz-result-card:nth-child(n+2) .quiz-result-inspiracion,
-  .quiz-result-card:nth-child(n+2) .quiz-result-brand {
-    display: none;
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-name {
-    font-size: var(--font-body-md-size);
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-meta {
-    width: 100%;
-    gap: 8px;
-    justify-content: space-between;
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-price {
-    font-size: var(--font-body-md-size);
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-add {
-    width: 100%;
-    margin-top: 6px;
-    min-height: 44px;
-    height: auto;
-    padding: 10px 16px;
-    font-size: var(--font-label-sm-size);
-  }
-
-  .quiz-result-card:nth-child(n+2) .quiz-result-detail {
-    justify-self: center;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    white-space: normal;
-    text-align: center;
-  }
-
-  /* Mobile: el card destacado también se aprieta — foto 5/2, menos aire,
-     divider fuera y los botones duplicados (WhatsApp con FAB presente,
-     link de inspiración) ocultos: los 3 add quedan dentro del viewport
-     con la solución enfocada arriba. El "Ver detalle" a la ficha queda.
-     (v3 §6D: sin scroll excesivo en 375) */
-  @media (max-width: 639px) {
-    .quiz-result-list {
-      gap: 8px;
-    }
-
-    .quiz-result-card:first-child .quiz-result-media {
-      aspect-ratio: 5 / 2;
-    }
-
-    .quiz-result-card:first-child .quiz-result-body {
-      padding: 14px;
-      gap: 4px;
-    }
-
-    .quiz-result-card:first-child .quiz-result-reason {
-      line-height: 1.45;
-    }
-
-    .quiz-result-card .quiz-result-divider {
-      display: none;
-    }
-
-    .quiz-result-card:first-child .quiz-result-wa,
-    .quiz-result-card:first-child .quiz-result-inspiracion {
-      display: none;
-    }
-
-    /* En las variantes compactas el camino a la ficha lo da el 1° (Ver
-       detalle) y el propio drawer; así los 3 add entran en el viewport. */
-    .quiz-result-card:nth-child(n+2) .quiz-result-detail {
-      display: none;
-    }
   }
 </style>

@@ -667,9 +667,7 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
   }
 
   .casa-chip-n {
-    /* 10 → 11 px con peso: el contador del chip se leía apenas (v3 §5.2). */
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
     opacity: 0.7;
   }
 
@@ -894,9 +892,8 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
     margin-top: auto;
     padding-top: 6px;
     font-family: var(--font-family);
-    /* Precio 12 → 16 px: el dato de decisión en la card (auditoría v3 §5.1). */
-    font-size: var(--font-body-md-size);
-    font-weight: 600;
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
     letter-spacing: var(--font-label-sm-tracking);
     text-transform: uppercase;
     color: var(--color-primary);
@@ -922,7 +919,7 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
     font-size: var(--font-headline-md-size);
     font-weight: var(--font-headline-md-weight);
     letter-spacing: var(--font-headline-md-tracking);
-    /* Mismo criterio que el empty del catálogo: describe, no grita (v3 §5.3). */
+    text-transform: uppercase;
     color: var(--color-on-surface);
     margin: 0 0 8px;
   }

@@ -1,5 +1,7 @@
 # ATOMIZA — Propuesta UX/UI v3 (diciembre 2026)
 
+> **Estado (30/11/2026):** las propuestas de este documento se implementaron en cuatro entregas y luego se **revirtieron a pedido del dueño**. El sitio volvió a la UX previa. Este archivo queda como análisis de referencia para retomar por partes.
+
 Auditoría de seguimiento sobre el sitio actual (build 30/11, `dist` servido en local). Método: Playwright en **375×812** y 1440×900 con capturas y mediciones (los scripts de medición fueron temporales y no se versionan; las cifras quedan en este documento) + lectura de los componentes. Las dos auditorías previas (`docs/ux-auditoria-2026-11.md`, `docs/ux-auditoria-2026-11-v2.md`) ya se implementaron en gran parte: **portada del catálogo muerta, ancla honesta, modal con chips simétricos, trust + reseñas en ficha, H1 responsive (`.page-title`), FAB que cede ante CTAs, chip SIN STOCK + "Avisame cuando reponga", buscador 44 px, rotación de promos, layering rediseñado, progreso de tridente en el carrito**. Todo eso está bien y no se repite acá.
 
 Lo que sigue es lo que **todavía duele** medido sobre el sitio de hoy.

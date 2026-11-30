@@ -320,10 +320,8 @@ test.describe('Accessibility', () => {
     await expect(page.locator('.image-gallery')).toHaveAttribute('role', 'region');
     await expect(page.locator('.image-gallery')).toHaveAttribute('aria-label', 'Galería de imágenes');
 
-    // El agrupamiento del selector de talles es el nativo: <fieldset> rol
-    // "group" nombrado por el legend "Tamaño" (gate Paso 2 #6: se sacó el
-    // role="radiogroup" explícito que pisaba la asociación del legend).
-    await expect(page.getByRole('group', { name: 'Tamaño' })).toBeVisible();
+    // Check size selector has radiogroup role
+    await expect(page.locator('.size-selector')).toHaveAttribute('role', 'radiogroup');
   });
 
   test('should have proper color contrast', async ({ page }) => {

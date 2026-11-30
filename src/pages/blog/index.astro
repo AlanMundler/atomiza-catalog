@@ -41,18 +41,14 @@ const pageDescription = `Aprendé cómo elegir tu perfume, cuánto dura un decan
     <div class="container">
       <h2 id="blog-cta-title" class="blog-cta-title">¿No encontrás lo que buscás?</h2>
       <p class="blog-cta-sub">
-        Mirá los decants disponibles —o escribinos por WhatsApp y te recomendamos según tu gusto.
-        Probalo sobre tu piel y recién ahí decidís.
+        Escribinos por WhatsApp y te recomendamos decants según tu gusto. Probalo sobre tu piel y recién ahí decidís.
       </p>
-      <div class="blog-cta-actions">
-        <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--md">{site.hero.ctaPrimary}</a>
-        <a
-          href={`https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent('Hola, tengo una duda sobre perfumes y quería que me recomienden')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn--secondary btn--md"
-        >Consultar por WhatsApp</a>
-      </div>
+      <a
+        href={`https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent('Hola, tengo una duda sobre perfumes y quería que me recomienden')}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary btn--md"
+      >Consultar por WhatsApp</a>
     </div>
   </section>
 </Layout>
@@ -182,15 +178,6 @@ const pageDescription = `Aprendé cómo elegir tu perfume, cuánto dura un decan
     color: var(--color-on-surface-variant);
     margin: 0 auto var(--spacing-stack-md);
     max-width: 640px;
-  }
-
-  /* Fila de caminos (v3 §3.7): comprar sin chatear primero, consultar
-     después; ambas alternativas de 44 px por ser .btn--md. */
-  .blog-cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
   }
 
   @media (max-width: 640px) {

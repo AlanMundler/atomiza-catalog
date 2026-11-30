@@ -2,7 +2,6 @@
 import Layout from '@/layouts/Layout.astro';
 import ProductCard from '@/components/catalog/ProductCard.astro';
 import { getFamilias } from '@/data/familias';
-import { byStockThenName } from '@/utils/catalogo';
 import { site } from '@/site.config';
 
 export const getStaticPaths = () =>
@@ -14,11 +13,6 @@ export const getStaticPaths = () =>
 const { familia } = Astro.props;
 const BASE = site.basePath;
 const familias = getFamilias();
-// Orden por disponibilidad (v3 §3.4 tanda B): un sin stock no puede aparecer
-// antes que un en stock. Determinístico: en stock → poco → sin stock, y por
-// nombre dentro de cada grupo. Se ordena una COPIA; el dato (`getFamilias`)
-// queda intacto.
-const itemsOrdenados = [...familia.items].sort(byStockThenName('decants'));
 
 const pageTitle = `Perfumes de ${familia.name} en decant · ${site.addressLocality}`;
 const pageDescription = `Decants de 5ml de perfumes árabes de la familia olfativa ${familia.name}, disponibles en ${site.addressLocality}. Probalos sobre tu piel antes de comprar el frasco completo.`;
@@ -43,7 +37,7 @@ const pageDescription = `Decants de 5ml de perfumes árabes de la familia olfati
     <div class="container">
       <h2 id="fam-list-title" class="visually-hidden">Decants de {familia.name}</h2>
       <div class="fam-grid" role="list">
-        {itemsOrdenados.map((p) => (
+        {familia.items.map((p) => (
           <ProductCard perfume={p} />
         ))}
       </div>

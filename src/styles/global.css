@@ -14,12 +14,6 @@
   --color-on-surface: #e3e2e2;
   --color-on-surface-variant: #d1c5b4;
   --color-outline-variant: #4e4639;
-  /* Borde de card (v3 gate): outline-variant sobre el relleno de la card
-     daba 1.76:1, bajo el mínimo 3:1 de WCAG 1.4.11 para límites de
-     componente. Este taupe cálido mide 3.4:1 vs surface-container,
-     3.9:1 vs la página y 3.0:1 vs surface-container-high: la card se
-     distingue sin clonar el dorado ni quedar "flotante". */
-  --color-card-border: #7f7157;
   --color-primary: #e9c176;
   --color-on-primary: #412d00;
   --color-primary-container: #c5a059;
@@ -94,13 +88,6 @@
      main) y los stickys de catálogo y ficha: si cambia acá, cambia en
      los 3 lados sin tener que cazar literales. */
   --header-height: 72px;
-
-  /* Alto de la barra fija de compra de la ficha (ProductDetail .sticky-buy):
-     12 padding-top + 52 botón (.btn--lg manda con height fijo) + 12
-     padding-bottom + 1 borde = 77. Lo consumen la propia barra y el
-     desplazamiento del banner de cookies (CookieBanner.astro), para que
-     el banner nunca pise el CTA si esto cambia. */
-  --sticky-buy-height: 77px;
 }
 
 *,
@@ -482,7 +469,6 @@ body:has(dialog[open]) .whatsapp-fab {
   }
 
   .slider-dot {
-    position: relative;
     width: 8px;
     height: 8px;
     padding: 0;
@@ -491,23 +477,6 @@ body:has(dialog[open]) .whatsapp-fab {
     background-color: var(--color-outline-variant);
     cursor: pointer;
     transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  /* Área táctil del dot (v3 §5.4 + gate §3): 16×40, transparente. Con pitch
-     de 16 px (dot 8 + gap 8) un hit de 44 de ancho se robaría los taps del
-     vecino; 16 cubre el gap sin solapar. En vertical, 44 desbordaba ~6 px
-     la fila del nav (filas de 32–40 según página) y pisaba el borde
-     inferior del carrusel: 40 centrado deja el toque completo en el dot
-     (8 px + 16 de ancho siguen siendo el objetivo) sin robarle taps a la
-     card. El dibujo no cambia: se pinta solo el dot (8 px, 24 el activo). */
-  .slider-dot::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 16px;
-    height: 40px;
   }
 
   .slider-dot.active {
@@ -519,17 +488,9 @@ body:has(dialog[open]) .whatsapp-fab {
     background-color: var(--color-primary-container);
   }
 
-  /* El anillo de foco se dibuja sobre el ÁREA TÁCTIL (16×40), no sobre el
-     punto de 8 px: coincide con lo que el teclado "tocaría" y se ve
-     siempre. (v3 gate, detalle b) */
   .slider-dot:focus-visible {
-    outline: none;
-  }
-
-  .slider-dot:focus-visible::after {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-    border-radius: 999px;
   }
 
   .carousel-track {
@@ -561,11 +522,7 @@ body:has(dialog[open]) .whatsapp-fab {
     height: 100%;
     color: inherit;
     background-color: var(--color-surface-container);
-    /* Borde de card: token propio con contraste ≥3:1 vs el relleno y vs la
-       página (WCAG 1.4.11). --color-on-surface era casi blanco y
-       --color-outline-variant (1.76:1) invisible; #7f7157 queda dentro del
-       dark+dorado sin card "flotante". (v3 gate §2) */
-    border: var(--border-width) solid var(--color-card-border);
+    border: var(--border-width) solid var(--color-on-surface);
     border-radius: var(--border-radius);
     overflow: hidden;
     transition: all var(--transition-duration) var(--transition-easing);
@@ -708,9 +665,8 @@ body:has(dialog[open]) .whatsapp-fab {
 
   .product-card-price {
     font-family: var(--font-family);
-    /* Precio: el dato que decide. 12 → 16 px (auditoría v3 §5.1). */
-    font-size: var(--font-body-md-size);
-    font-weight: 600;
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
     letter-spacing: var(--font-label-sm-tracking);
     text-transform: uppercase;
     color: var(--color-primary);
@@ -809,43 +765,4 @@ body:has(dialog[open]) .whatsapp-fab {
   .faq-cta-link:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-  }
-
-  /* ==========================================================================
-    Área táctil de links-CTA inline — quick wins v3 (§5.4)
-    Links que son llamadas a la acción pero viven como texto dentro de un
-    párrafo (banda de aromas, paso 4 de cómo comprar, banner de cookies,
-    breadcrumbs de nota, link del FAQ). Reciben `padding-block` para llegar
-    a ~44 px de alto y `margin-block` negativo para que el área extra NO
-    afloje la línea: visualmente el párrafo no cambia, el toque sí llega a
-    44. La fila de links del hero de la home se eliminó en el Paso 3
-    (home merchandizada), por eso `.hero-alt` ya no está acá.
-    Los selectores de home usan las clases scoped de index.astro; funcionan
-    igual desde acá porque solo tocamos propiedades que aquellas no declaran
-    (display/padding/margin/line-height de esos anchors).
-    ========================================================================== */
-  .aroma-band-alt,
-  .step-link,
-  .cookie-banner-link,
-  .nota-breadcrumb a,
-  .faq-cta-link {
-    display: inline-block;
-    line-height: 1.35;
-    /* 14 px de aire por cara + min-height de respaldo: el rect final mide
-       ≥44 incluso con la fuente chica del banner (12 px). */
-    padding-block: 14px;
-    margin-block: -14px;
-    min-height: 44px;
-  }
-
-  /* Link "Ver todo el catálogo →" del bloque de perfumes de la home:
-     usa PADDING REAL, no el patrón padding+margin-negativo del bloque de
-     arriba. Motivo (v3 gate, detalle a): este link vive solo en su línea,
-     no dentro de un párrafo — el aire que gana no empuja texto y además
-     el estilo scoped de la home declara `margin-top` propio, que ganaría
-     en especificidad y dejaría la compensación negativa a medias.
-     Alto final: 12 + 19 (línea 16 px) + 12 ≈ 44, con min-height de respaldo. */
-  .home-perfumes-cta {
-    min-height: 44px;
-    padding-block: 12px;
   }

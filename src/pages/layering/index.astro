@@ -353,19 +353,16 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                 <strong>{formatPrice(star.total)}</strong> el par · 2 decants de {DECANT_ML} ml
               </p>
               <div class="ly-star-actions">
-                {/* v3 §2.8: un solo primario — el que convierte (agrega el
-                    par realceado con su precio arriba). "Probá tu
-                    combinación" pasa a link discreto al combinador. */}
+                <a href="#ly-combinador" class="btn btn--primary btn--md">Probá tu combinación</a>
                 <button
                   type="button"
-                  class="btn btn--primary btn--md"
+                  class="btn btn--secondary btn--md"
                   data-combo-add
                   data-anchor={star.anchor.id}
                   data-accent={star.accent.id}
                 >
-                  Agregar los dos
+                  Probalos juntos
                 </button>
-                <a href="#ly-combinador" class="ly-star-alt">Probá tu combinación ↓</a>
               </div>
               <p class="ly-trust">
                 <span>Originales y sellados</span>
@@ -1566,36 +1563,6 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 14px;
-  }
-
-  /* Link discreto al combinador (v3 §2.8): dejó de ser el segundo botón
-     gigante del hero; 44 px de área sin border ni relleno. */
-  .ly-star-alt {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 6px;
-    font-family: var(--font-family);
-    font-size: var(--font-label-sm-size);
-    font-weight: var(--font-label-sm-weight);
-    letter-spacing: var(--font-label-sm-tracking);
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-    text-decoration: underline;
-    text-decoration-color: var(--color-outline-variant);
-    text-underline-offset: 3px;
-    transition: color var(--transition-duration) var(--transition-easing),
-      text-decoration-color var(--transition-duration) var(--transition-easing);
-  }
-
-  .ly-star-alt:hover {
-    color: var(--color-primary);
-    text-decoration-color: var(--color-primary);
-  }
-
-  .ly-star-alt:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
   }
 
   .ly-trust {
@@ -3121,15 +3088,12 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
       margin-bottom: 10px;
     }
 
-    /* CTA único ancho completo + link discreto centrado debajo (v3 §2.8). */
+    /* CTAs apilados a ancho completo: "PROBÁ TU COMBINACIÓN" no entra en la
+       mitad de 390 y dos columnas forzarían wrap con white-space: nowrap. */
     .ly-star-actions {
       flex-direction: column;
       align-items: stretch;
-      gap: 4px;
-    }
-
-    .ly-star-alt {
-      justify-content: center;
+      gap: 8px;
     }
 
     .ly-trust {

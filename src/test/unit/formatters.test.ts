@@ -1,5 +1,5 @@
 ﻿import { describe, it, expect } from 'vitest';
-import { formatPrice, generateOrderText, escapeHtml, resolveCartItems, cartTotals, orderBrief } from '@/utils/formatters';
+import { formatPrice, generateOrderText, escapeHtml, resolveCartItems, cartTotals } from '@/utils/formatters';
 import type { CartItem, Perfume } from '@/data/types';
 import type { ResolvedCartItem, DeliveryKey, PaymentKey } from '@/utils/formatters';
 
@@ -499,54 +499,6 @@ describe('formatters', () => {
       expect(cartTotals([ok(1), ok(1), bottle])).toEqual({
         orderableCount: 2, subtotal: 112000, discount: 0, total: 112000, tridentes: 0,
       });
-    });
-  });
-
-  describe('orderBrief (resumen legible del modal, gate Paso 2 #1)', () => {
-    const decant = (quantity: number, price = 6000): ResolvedCartItem => ({
-      perfumeId: 'd', perfume: null,
-      size: { ml: 5, price, stock: 10 },
-      requestedQuantity: quantity, quantity, available: true,
-    });
-    const bottle = (quantity: number, price = 80000): ResolvedCartItem => ({
-      perfumeId: 'b', perfume: null,
-      size: { ml: 100, price, stock: 1 },
-      requestedQuantity: quantity, quantity, available: true,
-    });
-    const out = (): ResolvedCartItem => ({
-      perfumeId: 'o', perfume: null,
-      size: { ml: 5, price: 6000, stock: 0 },
-      requestedQuantity: 1, quantity: 0, available: false,
-    });
-
-    it('sin descuento: cuenta unidades y muestra solo el total', () => {
-      expect(orderBrief([decant(1)])).toEqual({ line: '1 producto · $6.000', note: null });
-      expect(orderBrief([decant(2)]).line).toBe('2 productos · $12.000');
-    });
-
-    it('con tridente: muestra la resta', () => {
-      expect(orderBrief([decant(1), decant(1), decant(1)]).line)
-        .toBe('3 productos · $18.000 − $2.000 = $16.000');
-    });
-
-    it('con un ítem sin stock: no lo cuenta y avisa', () => {
-      const r = orderBrief([decant(1), out()]);
-      expect(r.line).toBe('1 producto · $6.000');
-      expect(r.note).toBe('1 quedó sin stock y no se cuenta');
-      const r2 = orderBrief([decant(1), out(), out()]);
-      expect(r2.note).toBe('2 quedaron sin stock y no se cuentan');
-    });
-
-    it('MIXTO decant + frasco: "2 productos" (el conteo NO es el de tridente)', () => {
-      // Bug del gate: orderableCount cuenta solo decants (1) pero el total
-      // incluye el frasco; el brief debe decir 2, coherente con $86.000.
-      const r = orderBrief([decant(1), bottle(1)]);
-      expect(r.line).toBe('2 productos · $86.000');
-      expect(r.line).not.toMatch(/^1 producto/);
-    });
-
-    it('todo sin stock: línea vacía (el modal oculta el brief)', () => {
-      expect(orderBrief([out(), out()])).toEqual({ line: '', note: null });
     });
   });
 });

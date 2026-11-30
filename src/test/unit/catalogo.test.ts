@@ -84,15 +84,10 @@ describe('cardMatches', () => {
 });
 
 describe('buildResultsText', () => {
-  it('sin filtro usa el mismo texto que el SSR ("disponibles")', () => {
-    expect(buildResultsText(1, 'all', '')).toBe('1 disponible');
-    expect(buildResultsText(76, 'all', '')).toBe('76 disponibles');
-    expect(buildResultsText(0, 'all', '')).toBe('0 disponibles');
-  });
-
-  it('con filtro o búsqueda describe el recorte', () => {
+  it('singular, plural, filtro y búsqueda', () => {
+    expect(buildResultsText(1, 'all', '')).toBe('1 perfume encontrado');
+    expect(buildResultsText(0, 'all', '')).toBe('0 perfumes encontrados');
     expect(buildResultsText(3, 'femenino', 'oud')).toBe('3 perfumes encontrados en femenino para "oud"');
-    expect(buildResultsText(1, 'unisex', '')).toBe('1 perfume encontrado en unisex');
   });
 });
 
@@ -186,48 +181,13 @@ describe('perfumesForMode', () => {
 
   it('frascos excluye los de solo 5 ml e incluye 90 y 100 (aun sin stock)', () => {
     const result = perfumesForMode(perfumes, 'frascos');
-    // Con orden por disponibilidad (v3 §3.4): Beta (poco stock) antes
-    // que Alfa (frasco sin stock).
-    expect(result.map((p) => p.name)).toEqual(['Beta', 'Alfa']);
+    expect(result.map((p) => p.name)).toEqual(['Alfa', 'Beta']);
   });
 
-  it('ordena primero por disponibilidad y después por nombre (locale es)', () => {
-    const lista = [
-      makePerfume({ name: 'Gamu', sizes: [{ ml: 5, price: 7000, stock: 0 }] }), // sin stock
-      makePerfume({ name: 'Zeta', sizes: [{ ml: 5, price: 7000, stock: 10 }] }), // en stock
-      makePerfume({ name: 'Beto', sizes: [{ ml: 5, price: 7000, stock: 2 }] }),  // poco stock
-      makePerfume({ name: 'Alfa', sizes: [{ ml: 5, price: 7000, stock: 8 }] }),  // en stock
-    ];
-    const names = perfumesForMode(lista, 'decants').map((p) => p.name);
-    // en stock (Alfa, Zeta por nombre) → poco (Beto) → sin stock (Gamu)
-    expect(names).toEqual(['Alfa', 'Zeta', 'Beto', 'Gamu']);
-  });
-
-  it('el orden usa el talle del modo, no cualquier talle', () => {
-    // 'Aria': decant con stock pero frasco sin stock → en modo frascos cae
-    // al final; en modo decants queda arriba.
-    const aria = makePerfume({
-      name: 'Aria',
-      sizes: [
-        { ml: 5, price: 7000, stock: 10 },
-        { ml: 100, price: 90000, stock: 0 },
-      ],
-    });
-    const bruja = makePerfume({
-      name: 'Bruja',
-      sizes: [
-        { ml: 5, price: 7000, stock: 0 },
-        { ml: 100, price: 90000, stock: 10 },
-      ],
-    });
-    expect(perfumesForMode([aria, bruja], 'frascos').map((p) => p.name)).toEqual(['Bruja', 'Aria']);
-    expect(perfumesForMode([aria, bruja], 'decants').map((p) => p.name)).toEqual(['Aria', 'Bruja']);
-  });
-
-  it('es determinístico: mismo input, mismo orden (permutando la entrada)', () => {
-    const a = perfumesForMode(perfumes, 'decants').map((p) => p.name);
-    const b = perfumesForMode([...perfumes].reverse(), 'decants').map((p) => p.name);
-    expect(a).toEqual(b);
+  it('frascos ordena por nombre con locale es', () => {
+    const result = perfumesForMode(perfumes, 'frascos');
+    const names = result.map((p) => p.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'es')));
   });
 
   it('decants devuelve todos los que tienen 5 ml', () => {

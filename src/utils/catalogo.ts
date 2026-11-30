@@ -1,8 +1,7 @@
 /** Lógica pura del filtrado del catálogo (sin DOM, testeable). */
 
 import type { Perfume, PerfumeSize } from '@/data/types';
-import { DECANT_ML, getStockStatus, primarySize } from '@/utils/stock';
-import type { StockStatus } from '@/data/types';
+import { DECANT_ML, primarySize } from '@/utils/stock';
 
 const GENDERS: Record<string, string[]> = {
   masculino: ['masculino', 'unisex'],
@@ -61,51 +60,18 @@ export function sizeForMode(perfume: Perfume, mode: 'decants' | 'frascos'): Perf
   return bottles.reduce((max, size) => (size.ml > max.ml ? size : max));
 }
 
-/** Rango de disponibilidad para el orden de listado (v3 §3.4). */
-const STOCK_RANK: Record<StockStatus, number> = {
-  'in-stock': 0,
-  'low-stock': 1,
-  'out-of-stock': 2,
-};
-
 /**
- * Comparador de lista (SSR, determinístico): primero EN STOCK, después
- * POCO STOCK, después SIN STOCK; dentro de cada grupo, orden por nombre
- * (locale es). Estable por contrato de ES2019 + desempate explícito.
- * Exportado para que familias/notas/relacionados puedan adoptarlo con su
- * propio talle (hoy solo lo consume perfumesForMode).
- */
-export function byStockThenName(mode: 'decants' | 'frascos'): (a: Perfume, b: Perfume) => number {
-  return (a, b) => {
-    const sizeA = sizeForMode(a, mode);
-    const sizeB = sizeForMode(b, mode);
-    const rankA = sizeA ? STOCK_RANK[getStockStatus(sizeA)] : 2;
-    const rankB = sizeB ? STOCK_RANK[getStockStatus(sizeB)] : 2;
-    if (rankA !== rankB) return rankA - rankB;
-    return a.name.localeCompare(b.name, 'es');
-  };
-}
-
-/**
- * Perfumes que tienen talle para el modo, ordenados por disponibilidad y
- * luego por nombre (es). Los sin stock se incluyen: la card los muestra
- * con chip SIN STOCK, pero al final de la lista (v3 §3.4).
+ * Perfumes que tienen talle para el modo, ordenados por nombre (es).
+ * Los frascos sin stock se incluyen: la card los muestra con chip SIN STOCK.
  */
 export function perfumesForMode(perfumes: Perfume[], mode: 'decants' | 'frascos'): Perfume[] {
   return perfumes
     .filter((perfume) => sizeForMode(perfume, mode) !== undefined)
-    .sort(byStockThenName(mode));
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }
 
-/**
- * Texto del contador. Sin filtro ni búsqueda dice "N disponibles", igual que
- * el SSR (`CatalogView`), para que la hidratación no cambie el texto.
- * Con filtro/búsqueda: "3 perfumes encontrados en femenino para ...".
- */
+/** Texto del contador ("3 perfumes encontrados en femenino para ..."). */
 export function buildResultsText(visible: number, filter: string, search: string): string {
-  if (filter === 'all' && !search) {
-    return `${visible} ${visible === 1 ? 'disponible' : 'disponibles'}`;
-  }
   let text = `${visible} ${visible === 1 ? 'perfume' : 'perfumes'} encontrado${visible !== 1 ? 's' : ''}`;
   if (filter !== 'all') text += ` en ${filter}`;
   if (search) text += ` para "${search}"`;

@@ -26,7 +26,7 @@ test.describe('Layering: guía + combinador', () => {
     const star = page.locator('.ly-star');
     await expect(star).toBeVisible();
     await expect(star.locator('figure img')).toHaveCount(2);
-    await expect(star.getByRole('button', { name: /Agregar los dos/ })).toBeVisible();
+    await expect(star.getByRole('button', { name: /Probalos juntos/ })).toBeVisible();
     // Precio del par desde el catálogo: 8.000 + 10.000.
     await expect(star.locator('.ly-star-price')).toContainText('$18.000');
 

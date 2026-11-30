@@ -17,7 +17,7 @@ const {
   perfumes,
   sizeMl,
   sizeMode,
-  emptyMessage = 'No encontramos ese aroma',
+  emptyMessage = 'No se encontraron perfumes',
 } = Astro.props;
 const BASE = site.basePath;
 ---
@@ -35,7 +35,7 @@ const BASE = site.basePath;
     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
   </svg>
   <h3 class="empty-title">{emptyMessage}</h3>
-  <p class="empty-text">Probá con otro nombre o acortá la búsqueda</p>
+  <p class="empty-text">Intenta ajustar los filtros o la búsqueda</p>
   <a href={`${BASE}catalogo/decants/`} class="btn btn--secondary btn--md empty-cta">Ver todo el catálogo</a>
 </div>
 
@@ -78,7 +78,7 @@ const BASE = site.basePath;
     font-size: var(--font-headline-md-size);
     font-weight: var(--font-headline-md-weight);
     letter-spacing: var(--font-headline-md-tracking);
-    /* Sin mayúsculas forzadas: el estado vacío describe, no grita (v3 §5.3). */
+    text-transform: uppercase;
     color: var(--color-on-surface);
     margin: 16px 0 8px;
   }
