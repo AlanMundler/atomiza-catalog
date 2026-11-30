@@ -27,11 +27,10 @@ test.describe('Perfume Quiz Flow', () => {
   });
 
   test('should access the quiz from the home CTA', async ({ page }) => {
-    // El quiz vive como link secundario (.hero-alt) bajo el CTA primario.
-    const heroCta = page.locator('.hero-alt').getByRole('link', { name: 'Descubrí tu perfume' });
-    const headerLink = page.locator('.header-quiz-btn');
-    const link = (await heroCta.isVisible()) ? heroCta : headerLink;
-
+    // Paso 3: la fila de links secundaria del hero salió de la home; el
+    // acceso al quiz queda en el CTA del FAQ (visible en celu y en PC).
+    const link = page.getByRole('link', { name: 'Descubrí tu perfume ideal' });
+    await link.scrollIntoViewIfNeeded();
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/quiz/);

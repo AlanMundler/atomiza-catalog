@@ -41,13 +41,15 @@ const modes: { key: CatalogMode; label: string; href: string }[] = [
   .mode-switch {
     display: flex;
     justify-content: center;
-    /* Más aire arriba (respecto del header) que abajo (respecto del hero). */
-    margin-top: 20px;
+    /* Antes traía aire propio porque vivía suelto sobre el fondo; ahora va
+       dentro de la barra sticky del catálogo (CatalogView) que ya aporta
+       el padding. */
+    margin-top: 0;
   }
 
   @media (min-width: 768px) {
     .mode-switch {
-      margin-top: 32px;
+      margin-top: 0;
     }
   }
 

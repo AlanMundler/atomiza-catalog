@@ -5,6 +5,7 @@ import SliderNav from '@/components/ui/SliderNav.astro';
 import TridenteModal from '@/components/cart/TridenteModal.astro';
 import Faq from '@/components/ui/Faq.astro';
 import perfumesData from '@/data/perfumes.json';
+import { inspiraciones } from '@/data/inspiraciones';
 import { isSizeAvailable, primarySize } from '@/utils/stock';
 import { resenas, resenasRating, hasResenas } from '@/data/resenas';
 import { site } from '@/site.config';
@@ -31,6 +32,27 @@ const inStockPerfumes = allPerfumes.filter((perfume) => {
 });
 
 const homePerfumePool = inStockPerfumes.slice(0, 12);
+
+// Banda "aroma famoso" (v3 §4): en desktop se rellena el vacío con las 3
+// tarjetas de los aromas que la propia copia nombra (Baccarat Rouge,
+// Sauvage, Delina), SIEMPRE que su decant esté en stock contra el dato
+// real; si uno no tiene stock, la card se cae (nada inventado, nada roto).
+const decantPriceOf = (slug: string): number | null => {
+  const perfume = allPerfumes.find((p) => p.slug === slug);
+  const size = perfume ? primarySize(perfume) : undefined;
+  return size && isSizeAvailable(size) ? size.price : null;
+};
+const aromaCards = ['Baccarat Rouge 540', 'Sauvage', 'Delina']
+  .map((label) => {
+    const match =
+      inspiraciones.find((i) => i.original === label && decantPriceOf(i.perfumeSlug) !== null) ??
+      inspiraciones.find((i) => i.original.startsWith(label) && decantPriceOf(i.perfumeSlug) !== null);
+    const price = match ? decantPriceOf(match.perfumeSlug) : null;
+    return match && price !== null
+      ? { slug: match.slug, original: match.original, perfumeName: match.perfumeName, price }
+      : null;
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
 // FAQ real de la home: el JSON-LD FAQPage refleja exactamente el contenido visible
 const faqs = [
   {
@@ -88,20 +110,51 @@ const faqs = [
     </span>
     <span class="promo-strip-cta">Ver →</span>
   </button>
+
+  <!-- Hero compacto (v3 §4 / v2 #12): dos renglones, precio en la nota,
+       UN solo CTA. La fila de links secundarios (quiz/tridente) y la
+       sección "Por qué elegir" se cayeron: el quiz tiene su CTA en el FAQ
+       y el tridente, su tira arriba. La explicación de "qué es un decant"
+       vive en el FAQ (y en el JSON-LD). -->
   <section class="hero" aria-labelledby="hero-heading">
     <div class="container">
       <h1 id="hero-heading" class="page-title hero-title">{site.hero.title} <strong>{site.hero.titleHighlight}</strong></h1>
-      <p class="hero-subtitle">{site.hero.subtitle}</p>
       <p class="hero-price-note">{site.hero.priceNote}</p>
       <div class="hero-cta">
         <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--lg">{site.hero.ctaPrimary}</a>
       </div>
-      <p class="hero-alt">
-        ¿No sabés por dónde empezar? <a href={`${BASE}quiz/`}>{site.hero.ctaSecondary}</a> o <a href={`${BASE}tridentes/`}>{site.hero.ctaTertiary}</a>
+      <!-- Una línea de confianza con datos reales (rating de Google + los
+           dos strings del config), en lugar de las 3 cards con íconos. -->
+      <p class="hero-trust">
+        {hasResenas && (
+          <span><span class="trust-star" aria-hidden="true">★</span> {resenasRating.ratingValue.toFixed(1)} en Google ({resenasRating.reviewCount})</span>
+        )}
+        <span>{site.trust.origin}</span>
+        <span>{site.trust.delivery}</span>
       </p>
     </div>
   </section>
 
+  <!-- El producto pasa a posición 2, pegado al hero: primera card dentro
+       del pliegue en 375 y en desktop. Pool SSR de 12 + sorteo (inchangeable). -->
+  <section class="home-perfumes" aria-labelledby="home-perfumes-title">
+    <div class="container">
+      <div class="home-perfume-head">
+        <h2 id="home-perfumes-title" class="section-title">Decants en stock</h2>
+      </div>
+      <div class="home-perfume-grid" id="home-perfume-grid" role="list">
+        {homePerfumePool.map((perfume, i) => (
+          <div class="home-perfume-item" role="none" hidden={i >= 4}>
+            <ProductCard perfume={perfume} eager={i < 4} />
+          </div>
+        ))}
+      </div>
+      <a href={`${BASE}catalogo/decants/`} class="home-perfumes-cta">Ver todo el catálogo →</a>
+    </div>
+  </section>
+
+  <!-- Tira de marcas: decorativa; en mobile se cayó (60 px que no venden),
+       en desktop queda como textura entre producto y banda. -->
   <div class="brand-marquee" aria-hidden="true">
     <div class="brand-marquee-track">
       {[0, 1].map(() => (
@@ -121,22 +174,6 @@ const faqs = [
 
   <TridenteModal />
 
-  <section class="home-perfumes" aria-labelledby="home-perfumes-title">
-    <div class="container">
-      <div class="home-perfume-head">
-        <h2 id="home-perfumes-title" class="section-title">Decants en stock</h2>
-      </div>
-      <div class="home-perfume-grid" id="home-perfume-grid" role="list">
-        {homePerfumePool.map((perfume, i) => (
-          <div class="home-perfume-item" role="none" hidden={i >= 4}>
-            <ProductCard perfume={perfume} eager={i < 4} />
-          </div>
-        ))}
-      </div>
-      <a href={`${BASE}catalogo/decants/`} class="home-perfumes-cta">Ver todo el catálogo →</a>
-    </div>
-  </section>
-
   <section class="aroma-band" aria-labelledby="aroma-band-title">
     <div class="container">
       <div class="aroma-band-inner">
@@ -146,6 +183,20 @@ const faqs = [
             ¿Te gusta cómo huele Baccarat Rouge, Sauvage o Delina? Tenemos el decant inspirado en cada uno.
           </p>
         </div>
+        {aromaCards.length > 0 && (
+          <ul class="aroma-band-cards" aria-label="Aromas famosos con decant propio">
+            {aromaCards.map((c) => (
+              <li>
+                <a href={`${BASE}decants/${c.slug}/`} class="ab-card">
+                  <span class="ab-original">{c.original}</span>
+                  <span class="ab-arrow" aria-hidden="true">↓</span>
+                  <span class="ab-ours">decant {c.perfumeName}</span>
+                  <span class="ab-price">5 ml · {formatPrice(c.price)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         <div class="aroma-band-cta">
           <a href={`${BASE}decants/`} class="btn btn--primary btn--md">Ver aromas famosos</a>
           <a href={`${BASE}notas/`} class="aroma-band-alt">o explorá por nota →</a>
@@ -153,54 +204,6 @@ const faqs = [
       </div>
     </div>
   </section>
-
-  <section class="value-prop" aria-labelledby="value-prop-title">
-    <div class="container">
-      <h2 id="value-prop-title" class="section-title">Por qué elegir {site.name}</h2>
-      <div data-slider>
-      <div class="value-prop-grid carousel-track" data-slider-track>
-        <article class="value-prop-card carousel-slide">
-          <div class="value-prop-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-          </div>
-          <h3 class="value-prop-card-title">Autenticidad</h3>
-          <p class="value-prop-card-text">Cada decant sale de un frasco original y sellado.</p>
-        </article>
-        <article class="value-prop-card carousel-slide">
-          <div class="value-prop-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M2 12h20"></path>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-          </div>
-          <h3 class="value-prop-card-title">Variedad árabe</h3>
-          <p class="value-prop-card-text">Decants de perfumería árabe para probar antes de comprar el frasco completo.</p>
-        </article>
-        <article class="value-prop-card carousel-slide">
-          <div class="value-prop-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </div>
-          <h3 class="value-prop-card-title">Atención por mensaje</h3>
-            <p class="value-prop-card-text">Te asesoramos para elegir, y el envío y el pago los coordinamos por mensaje.</p>
-          </article>
-        </div>
-      <SliderNav
-        groupLabel="Cambiar tarjeta"
-        prevLabel="Tarjeta anterior"
-        nextLabel="Tarjeta siguiente"
-        labels={['Ir a Autenticidad', 'Ir a Variedad árabe', 'Ir a Atención por mensaje']}
-      />
-      </div>
-      </div>
-    </section>
 
   <section class="social-proof" aria-labelledby="social-proof-title">
     <div class="container">
@@ -306,7 +309,7 @@ const faqs = [
     import { initSliders } from '@/utils/slider';
     import { initHomeRandom } from '@/utils/home-random';
 
-    // Sliders por click (reseñas, propuesta, pasos): una tarjeta centrada
+    // Sliders por click (reseñas y pasos): una tarjeta centrada
     // por vez en mobile. La guarda interna evita duplicar listeners.
     onPageLoad('sliders', () => initSliders());
 
@@ -355,31 +358,48 @@ const faqs = [
 </Layout>
 
 <style>
+  /* ============ Hero ============ */
   .hero {
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 48px 0 40px;
+    padding: 20px 0 8px;
   }
 
-  /* Tipografía y escala mobile: clase global `.page-title` (global.css). */
+  /*
+   * "2 renglones": el titular se rompía a 4 líneas porque `.page-title`
+   * lo fuerza a mayúsculas con tracking de display. En sentence case las
+   * dos frases del config caben exactas en dos renglones (uno por frase).
+   * Sigue siendo Montserrat light + dorado en el destacado: pulido, no
+   * rediseño. La especificidad scoped gana a los media de `.page-title`.
+   */
   .hero-title {
     margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 40px;
+    line-height: 1.15;
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 640px) {
+    /* 18 px sentence case: la frase de 31 chars del config (~307 px) entra
+       en un renglón de 327 y, con el destacado en block, el hero son dos
+       renglones exactos por construcción. */
+    .hero-title {
+      font-size: 18px;
+    }
   }
 
   .hero-title strong {
     color: var(--color-primary);
-  }
-
-  .hero-subtitle {
-    font-family: var(--font-family);
-    font-size: var(--font-body-lg-size);
-    line-height: var(--font-body-lg-line-height);
-    letter-spacing: var(--font-body-lg-tracking);
-    color: var(--color-on-surface-variant);
-    max-width: 640px;
-    margin: var(--spacing-stack-sm) auto 0;
+    font-weight: 300;
+    /* "2 renglones" por construcción: el destacado arranca renglón nuevo.
+       Evita depender del ancho exacto de la fuente (con balance a veces
+       salían 3 renglones en 375). */
+    display: block;
   }
 
   .hero-price-note {
@@ -389,13 +409,13 @@ const faqs = [
     letter-spacing: var(--font-label-sm-tracking);
     text-transform: uppercase;
     color: var(--color-primary);
-    margin: var(--spacing-stack-sm) 0 0;
+    margin: 10px 0 0;
   }
 
   .hero-cta {
     display: flex;
     justify-content: center;
-    margin-top: var(--spacing-stack-md);
+    margin-top: 12px;
   }
 
   .hero-cta .btn {
@@ -403,26 +423,62 @@ const faqs = [
     padding-inline: 36px;
   }
 
-  .hero-alt {
+  /* Línea de confianza bajo el CTA (reemplaza a las 3 cards "por qué
+     elegir"): corta, separada con puntos, datos del config + Google. */
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    margin: 14px auto 0;
+    max-width: 680px;
     font-family: var(--font-family);
-    font-size: var(--font-body-md-size);
+    font-size: 11px;
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-on-surface-variant);
-    text-align: center;
-    margin: var(--spacing-stack-sm) 0 0;
+    line-height: 1.5;
+    padding-bottom: 8px;
   }
 
-  .hero-alt a {
+  .hero-trust span + span::before {
+    content: '·';
+    margin-right: 10px;
+    color: var(--color-outline-variant);
+  }
+
+  /* En celu los strings largos hacen wrap y el punto quedaría al inicio de
+     la línea: se apaga el separador (las tres afirmaciones ya se leen como
+     lista compacta por el gap). */
+  @media (max-width: 640px) {
+    .hero-trust span + span::before {
+      content: none;
+    }
+  }
+
+  .trust-star {
     color: var(--color-primary);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--transition-duration) var(--transition-easing);
+    font-size: 13px;
   }
 
-  .hero-alt a:hover {
-    text-decoration-color: currentColor;
+  @media (max-width: 640px) {
+    .hero {
+      padding: 16px 0 4px;
+    }
+
+    .hero-cta {
+      width: 100%;
+    }
+
+    .hero-cta .btn {
+      width: 100%;
+      max-width: 320px;
+      min-height: 48px;
+    }
   }
 
+  /* ============ Tira de promociones ============ */
   /* Tira de promociones a todo el ancho, pegada al header: abre el modal
      del tridente sin salir de la home. */
   .promo-strip {
@@ -550,9 +606,10 @@ const faqs = [
     white-space: nowrap;
   }
 
-  /* Tira de marcas bajo el hero: movimiento continuo, decorativa
-     (aria-hidden), se pausa al pasar el mouse y se apaga con
-     reduced-motion. Las dos mitades idénticas permiten el loop. */
+  /* ============ Tira de marcas (solo desktop) ============ */
+  /* Tira de marcas decorativa: movimiento continuo, aria-hidden, se pausa
+     al pasar el mouse y se apaga con reduced-motion. En ≤767 no se pinta:
+     era 60 px de ruido entre el pliegue y el producto. */
   .brand-marquee {
     overflow: clip;
     border-top: var(--border-width) solid var(--color-outline-variant);
@@ -603,30 +660,13 @@ const faqs = [
     }
   }
 
-  @media (max-width: 1024px) {
-    .hero {
-      padding: 20px 0 12px;
-    }
-
-    .hero-title {
-      font-size: var(--font-headline-lg-mobile-size);
-    }
-
-    .hero-subtitle {
-      font-size: var(--font-body-md-size);
-    }
-
-    .hero-cta {
-      width: 100%;
-    }
-
-    .hero-cta .btn {
-      width: 100%;
-      max-width: 320px;
-      min-height: 48px;
+  @media (max-width: 767px) {
+    .brand-marquee {
+      display: none;
     }
   }
 
+  /* ============ Secciones ============ */
   .section-title {
     font-family: var(--font-family);
     font-size: var(--font-headline-lg-size);
@@ -645,7 +685,7 @@ const faqs = [
     }
   }
 
-  /* Aroma hub band */
+  /* ============ Banda aroma famoso ============ */
   .aroma-band {
     padding: var(--spacing-stack-lg) 0;
     border-top: var(--border-width) solid var(--color-outline-variant);
@@ -661,11 +701,15 @@ const faqs = [
     text-align: center;
   }
 
+  /* Desktop: texto arriba, las 3 cards inline en el medio (llenan los
+     ~500 px muertos que dejaba la fila original), CTA abajo. */
   @media (min-width: 768px) {
     .aroma-band-inner {
-      flex-direction: row;
-      justify-content: space-between;
-      text-align: left;
+      gap: var(--spacing-stack-md);
+    }
+
+    .aroma-band-cards {
+      width: 100%;
     }
   }
 
@@ -694,6 +738,79 @@ const faqs = [
     margin: 0;
   }
 
+  /* 3 cards inline (desktop). Mobile: se ocultan; la banda queda como
+     siempre (texto + CTA) para no agrandar el pliegue. */
+  .aroma-band-cards {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .aroma-band-cards {
+      display: grid;
+    }
+  }
+
+  .ab-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 16px 14px;
+    background-color: var(--color-surface-container-lowest);
+    border: var(--border-width) solid var(--color-card-border);
+    text-decoration: none;
+    text-align: center;
+    transition: border-color var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing);
+  }
+
+  .ab-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .ab-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .ab-original {
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-on-surface);
+  }
+
+  .ab-arrow {
+    color: var(--color-primary);
+    font-size: 13px;
+  }
+
+  .ab-ours {
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  .ab-price {
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: 600;
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-top: 4px;
+  }
+
   .aroma-band-cta {
     display: flex;
     flex-direction: column;
@@ -719,61 +836,7 @@ const faqs = [
     text-decoration-color: currentColor;
   }
 
-  /* Value Prop */
-  .value-prop {
-    padding: var(--spacing-stack-lg) 0;
-    border-top: var(--border-width) solid var(--color-outline-variant);
-    border-bottom: var(--border-width) solid var(--color-outline-variant);
-  }
-
-  .value-prop-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--spacing-stack-md);
-  }
-
-  @media (min-width: 768px) {
-    .value-prop-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .value-prop-card {
-    text-align: center;
-    padding: var(--spacing-stack-md);
-  }
-
-  .value-prop-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    margin-bottom: var(--spacing-stack-sm);
-    color: var(--color-primary);
-  }
-
-  .value-prop-card-title {
-    font-family: var(--font-family);
-    font-size: var(--font-headline-md-size);
-    font-weight: var(--font-headline-md-weight);
-    line-height: var(--font-headline-md-line-height);
-    letter-spacing: var(--font-headline-md-tracking);
-    text-transform: uppercase;
-    color: var(--color-on-surface);
-    margin: 0 0 var(--spacing-stack-sm);
-  }
-
-  .value-prop-card-text {
-    font-family: var(--font-family);
-    font-size: var(--font-body-md-size);
-    line-height: var(--font-body-md-line-height);
-    letter-spacing: var(--font-body-md-tracking);
-    color: var(--color-on-surface-variant);
-    margin: 0;
-  }
-
-  /* How to Buy */
+  /* ============ Cómo comprar ============ */
   .how-to-buy {
     padding: var(--spacing-stack-lg) 0;
   }
@@ -853,15 +916,15 @@ const faqs = [
     color: var(--color-primary-container);
   }
 
-  /* Home perfumes (random rotation) */
+  /* ============ Grilla de la home ============ */
   .home-perfumes {
-    padding: 0 0 var(--spacing-stack-lg);
+    padding: var(--spacing-stack-md) 0 var(--spacing-stack-lg);
     border-top: var(--border-width) solid var(--color-outline-variant);
   }
 
   .home-perfume-head {
     text-align: center;
-    padding: var(--spacing-stack-md) 0 0;
+    padding: 0;
   }
 
   .home-perfume-head .section-title {
@@ -872,7 +935,7 @@ const faqs = [
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-stack-sm);
-    margin-top: var(--spacing-stack-md);
+    margin-top: var(--spacing-stack-sm);
   }
 
   @media (min-width: 768px) {
@@ -887,9 +950,35 @@ const faqs = [
     }
   }
 
+  /* Compactación de desktop (criterio v3: primera card ≤500 en 1440): se
+     aprieta el aire entre hero, título de sección y grilla SOLO arriba de
+     640; en mobile el presupuesto ya entraba con la escala de 20 px. */
+  @media (min-width: 641px) {
+    .hero {
+      padding: 12px 0 4px;
+    }
+
+    .hero-trust {
+      margin-top: 10px;
+      padding-bottom: 4px;
+    }
+
+    .home-perfumes {
+      padding-top: 12px;
+    }
+
+    .home-perfume-head .section-title {
+      margin: 0 0 12px;
+    }
+
+    .home-perfume-grid {
+      margin-top: 12px;
+    }
+  }
+
   .home-perfumes-cta {
     display: inline-block;
-    margin-top: var(--spacing-stack-md);
+    margin-top: var(--spacing-stack-sm);
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
     font-weight: 500;
@@ -902,18 +991,14 @@ const faqs = [
     opacity: 0.8;
   }
 
-  .home-perfume-head {
-    text-align: center;
-  }
-
-  /* Social proof */
+  /* ============ Reseñas ============ */
   .social-proof {
     padding: var(--spacing-stack-lg) 0;
     border-top: var(--border-width) solid var(--color-outline-variant);
   }
 
-  /* Reviews: 2 en fila en PC; en celu carrusel (ver bloque Carruseles
-     de celu más arriba y `.carousel-*` en global.css). */
+  /* Reviews: 2 en fila en PC; en celu carrusel con flechas/dots de 44 (ver
+     bloque "Carruseles de celu" al final y `.carousel-*` en global.css). */
   .reviews-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -938,7 +1023,7 @@ const faqs = [
     flex-direction: column;
     gap: var(--spacing-stack-sm);
     padding: var(--spacing-stack-md);
-    border: var(--border-width) solid var(--color-outline-variant);
+    border: var(--border-width) solid var(--color-card-border);
     border-radius: var(--border-radius);
     background-color: var(--color-surface-container);
   }
@@ -1017,7 +1102,7 @@ const faqs = [
     outline-offset: 2px;
   }
 
-  /* FAQ */
+  /* ============ FAQ ============ */
   .faq {
     padding: var(--spacing-stack-lg) 0;
     border-top: var(--border-width) solid var(--color-outline-variant);
@@ -1030,7 +1115,6 @@ const faqs = [
 
     .home-perfumes,
     .aroma-band,
-    .value-prop,
     .social-proof,
     .how-to-buy,
     .faq {
@@ -1038,13 +1122,12 @@ const faqs = [
     }
   }
 
-  /* Carruseles de celu (value-prop, pasos y reseñas): en celu son flex
+  /* Carruseles de celu (pasos y reseñas): en celu son flex
      con swipe (el resto está en `.carousel-*` de global.css). El
      display+gap van ACÁ AL FINAL a propósito: a igual especificidad gana
      la regla posterior, y los `display:grid` base de cada grid están más
      arriba. No mover este bloque hacia arriba. */
   @media (max-width: 767px) {
-    .value-prop-grid,
     .how-grid,
     .reviews-grid {
       display: flex;

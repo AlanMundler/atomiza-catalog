@@ -811,18 +811,19 @@ body:has(dialog[open]) .whatsapp-fab {
     outline-offset: 2px;
   }
 
-/* ==========================================================================
+  /* ==========================================================================
     Área táctil de links-CTA inline — quick wins v3 (§5.4)
     Links que son llamadas a la acción pero viven como texto dentro de un
-    párrafo (hero de home, banda de aromas, paso 4 de cómo comprar, banner
-    de cookies). Reciben `padding-block` para llegar a ~44 px de alto y
-    `margin-block` negativo para que el área extra NO afloje la línea:
-    visualmente el párrafo no cambia, el toque sí llega a 44.
+    párrafo (banda de aromas, paso 4 de cómo comprar, banner de cookies,
+    breadcrumbs de nota, link del FAQ). Reciben `padding-block` para llegar
+    a ~44 px de alto y `margin-block` negativo para que el área extra NO
+    afloje la línea: visualmente el párrafo no cambia, el toque sí llega a
+    44. La fila de links del hero de la home se eliminó en el Paso 3
+    (home merchandizada), por eso `.hero-alt` ya no está acá.
     Los selectores de home usan las clases scoped de index.astro; funcionan
     igual desde acá porque solo tocamos propiedades que aquellas no declaran
     (display/padding/margin/line-height de esos anchors).
     ========================================================================== */
-  .hero-alt a,
   .aroma-band-alt,
   .step-link,
   .cookie-banner-link,

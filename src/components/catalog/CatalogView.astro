@@ -5,6 +5,9 @@ import ProductGrid from '@/components/catalog/ProductGrid.astro';
 import CatalogModeSwitch from '@/components/catalog/CatalogModeSwitch.astro';
 import type { Perfume, GenderFilter } from '@/data/types';
 import { jsonLd } from '@/utils/jsonld';
+import { sizeForMode } from '@/utils/catalogo';
+import { TRIDENT_COUNT, TRIDENT_DISCOUNT } from '@/utils/trident';
+import { formatPrice } from '@/utils/formatters';
 
 interface Props {
   perfumes: Perfume[];
@@ -12,10 +15,18 @@ interface Props {
   /** Fuerza un talle concreto en las cards (ml). Omitir para elegirlo por modo. */
   sizeMl?: number;
   title: string;
-  subtitle: string;
 }
 
-const { perfumes, mode, sizeMl, title, subtitle } = Astro.props;
+const { perfumes, mode, sizeMl, title } = Astro.props;
+
+// Regla del catálogo (v3 §4): una sola barra sticky con tabs + título +
+// "N disponibles · desde $X · 3 = $2.000 menos". El "desde" se calcula con
+// el talle del modo contra el dato real (sin cifras inventadas); en frascos
+// la regla del tridente no aplica (el tridente cuenta decants).
+const prices = perfumes
+  .map((p) => sizeForMode(p, mode)?.price)
+  .filter((n): n is number => typeof n === 'number');
+const minPrice = prices.length ? Math.min(...prices) : 0;
 
 // Índice de búsqueda: marca/nombre/familia/notas. Se genera por vista para que
 // la búsqueda difusa solo devuelva perfumes de este listado.
@@ -31,37 +42,48 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
 ---
 
 <script is:inline type="application/json" id="search-index" set:html={jsonLd(searchIndex)} />
-<div class="container">
-  <CatalogModeSwitch active={mode} />
-</div>
-<section class="catalog-hero" aria-labelledby="catalog-title">
-  <div class="container">
-    <h1 id="catalog-title" class="page-title catalog-title">{title}</h1>
-    <p class="catalog-subtitle">{subtitle}</p>
-  </div>
-</section>
 
-<section class="catalog-toolbar" aria-label="Filtros y búsqueda">
+<!-- Barra única sticky (v3 §4): renglón 1 tabs, renglón 2 título + regla
+     viva (el contador es el mismo hook [data-results-count] del
+     list-controller), renglón 3 filtros + buscador. El hero con subtítulo
+     largo se cayó: la explicación vive en el FAQ y en el hub de aromas. -->
+<div class="catalog-bar">
   <div class="container">
-    <div class="toolbar-content">
-      <div class="toolbar-filters">
+    <div class="cat-tabs-row">
+      <CatalogModeSwitch active={mode} />
+    </div>
+    <div class="cat-rule-row">
+      <h1 id="catalog-title" class="cat-title">{title}</h1>
+      <p class="cat-rule">
+        <span data-results-count role="status" aria-live="polite">{perfumes.length} disponibles</span>
+        {minPrice > 0 && (
+          <>
+            <span class="cat-rule-sep" aria-hidden="true">·</span>
+            <span>desde <strong>{formatPrice(minPrice)}</strong></span>
+          </>
+        )}
+        {mode === 'decants' && (
+          <>
+            <span class="cat-rule-sep" aria-hidden="true">·</span>
+            <span><strong>{TRIDENT_COUNT} = {formatPrice(TRIDENT_DISCOUNT)} menos</strong></span>
+          </>
+        )}
+      </p>
+    </div>
+    <div class="cat-controls" aria-label="Filtros y búsqueda">
+      <div class="cat-filters">
         <Filters currentFilter={initialFilter} />
       </div>
-      <div class="toolbar-search">
+      <div class="cat-search">
         <Search />
       </div>
     </div>
   </div>
-</section>
+</div>
 
 <section class="catalog-results" data-catalog-page aria-labelledby="catalog-results-title">
   <div class="container">
-    <div class="results-header">
-      <h2 id="catalog-results-title" class="visually-hidden">Perfumes disponibles</h2>
-      <p class="results-count" data-results-count role="status" aria-live="polite">
-        {perfumes.length} {perfumes.length === 1 ? 'perfume' : 'perfumes'} encontrado{perfumes.length !== 1 ? 's' : ''}
-      </p>
-    </div>
+    <h2 id="catalog-results-title" class="visually-hidden">Perfumes disponibles</h2>
     <ProductGrid perfumes={perfumes} sizeMl={sizeMl} sizeMode={mode} />
   </div>
 </section>
@@ -167,110 +189,105 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
 </script>
 
 <style>
-  .catalog-hero {
-    /* Aire superior chico: el respiro grande vive arriba del switch
-       (CatalogModeSwitch.astro), no entre el switch y el H1. */
-    padding: 16px 0 var(--spacing-stack-sm);
-    text-align: center;
-  }
-
-  @media (max-width: 640px) {
-    .catalog-hero {
-      padding-top: 12px;
-    }
-  }
-
-  /* Tipografía y escala mobile: clase global `.page-title` (global.css). */
-  .catalog-title {
-    margin: 0 0 12px;
-  }
-
-  .catalog-subtitle {
-    font-family: var(--font-family);
-    font-size: var(--font-body-lg-size);
-    font-weight: var(--font-body-lg-weight);
-    line-height: var(--font-body-lg-line-height);
-    letter-spacing: var(--font-body-lg-tracking);
-    color: var(--color-on-surface-variant);
-    margin: 0;
-  }
-
-  .catalog-toolbar {
-    padding: 12px 0;
-    border-top: var(--border-width) solid var(--color-outline-variant);
-    border-bottom: var(--border-width) solid var(--color-outline-variant);
+  /* Barra sticky única: tabs + regla + controles. Pega debajo del header
+     fijo; el fondo opaco es clave porque encima scrollea la grilla. */
+  .catalog-bar {
     position: sticky;
     top: var(--header-height);
     z-index: 50;
     background-color: var(--color-background);
+    border-bottom: var(--border-width) solid var(--color-outline-variant);
+    padding: 8px 0;
   }
 
-  @media (max-width: 640px) {
-    .catalog-toolbar {
-      padding: 8px 0;
-    }
-
-    .toolbar-content {
-      gap: 8px;
-    }
-  }
-
-  .toolbar-content {
+  .cat-tabs-row {
     display: flex;
-    flex-direction: column;
-    gap: var(--spacing-stack-sm);
-    align-items: center;
+    justify-content: center;
   }
 
-  @media (min-width: 768px) {
-    .toolbar-content {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: var(--spacing-stack-md);
-    }
+  /* Renglón de regla: título + contador/precio/tridente en una línea
+     compacta (reemplaza al hero de 3 renglones que había arriba). */
+  .cat-rule-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    margin-top: 6px;
   }
 
-  .toolbar-filters {
-    width: 100%;
-    max-width: 100%;
+  .cat-title {
+    font-family: var(--font-family);
+    font-size: var(--font-body-md-size);
+    font-weight: 600;
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface);
+    margin: 0;
   }
 
-  @media (min-width: 768px) {
-    .toolbar-filters {
-      grid-column: 2;
-      justify-self: center;
-    }
-  }
-
-  .toolbar-search {
-    width: 100%;
-    max-width: 400px;
-  }
-
-  @media (min-width: 768px) {
-    .toolbar-search {
-      grid-column: 3;
-      justify-self: end;
-      max-width: 280px;
-    }
-  }
-
-  .catalog-results {
-    padding: var(--spacing-stack-sm) 0 var(--spacing-stack-lg);
-  }
-
-  .results-header {
-    margin-bottom: var(--spacing-stack-sm);
-  }
-
-  .results-count {
+  .cat-rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0;
     font-family: var(--font-family);
     font-size: var(--font-label-sm-size);
     font-weight: var(--font-label-sm-weight);
     letter-spacing: var(--font-label-sm-tracking);
     text-transform: uppercase;
     color: var(--color-on-surface-variant);
-    margin: 0;
+    text-align: center;
+  }
+
+  .cat-rule strong {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .cat-rule-sep {
+    color: var(--color-outline-variant);
+  }
+
+  /* Filtros + buscador: una línea en PC (chips a la izquierda, buscador a
+     la derecha), dos renglones apilados en mobile (los chips ya scrollean
+     horizontalmente en .filters). */
+  .cat-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cat-search {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  @media (min-width: 768px) {
+    .cat-controls {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .cat-filters {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .cat-search {
+      width: auto;
+      flex: 0 1 320px;
+    }
+  }
+
+  .catalog-results {
+    /* Top chico: todo el aire útil ya lo devolvió la barra compacta
+       (criterio v3: primera card ≤350 en 375). */
+    padding: 12px 0 var(--spacing-stack-lg);
   }
 </style>

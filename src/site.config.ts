@@ -98,14 +98,13 @@ export const site = {
   // Copy del hero de la home. Los perfumes son árabes originales, así que
   // el anclaje de precio va sobre el beneficio real (probar sin comprar el
   // frasco), no sobre un valor inflado que no corresponde.
+  // v3: el hero quedó en 2 renglones con un solo CTA; subtitle y los CTA
+  // secundarios se retiraron junto con la sección que los usaba.
   hero: {
     title: 'Probá perfumes árabes originales',
     titleHighlight: 'sin comprar el frasco completo',
-    subtitle: 'Decants de 5ml de fragancias árabes de autor. Los probás sobre tu piel unos días y recién ahí decidís si querés el frasco entero.',
     priceNote: 'Decants de 5ml desde $6.000',
     ctaPrimary: 'Ver catálogo',
-    ctaSecondary: 'Descubrí tu perfume',
-    ctaTertiary: 'Elegí 3. Pagá menos.',
   },
   storage: {
     cart: 'atomiza-cart',
