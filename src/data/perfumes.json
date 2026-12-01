@@ -1022,7 +1022,7 @@
         {
           "ml": 100,
           "price": 55000,
-          "stock": 0
+          "stock": 1
         }
       ],
       "featured": false,
@@ -1333,7 +1333,7 @@
         {
           "ml": 100,
           "price": 60000,
-          "stock": 0
+          "stock": 1
         }
       ],
       "featured": false,
@@ -2855,7 +2855,7 @@
         {
           "ml": 100,
           "price": 55000,
-          "stock": 0
+          "stock": 1
         }
       ],
       "featured": false
