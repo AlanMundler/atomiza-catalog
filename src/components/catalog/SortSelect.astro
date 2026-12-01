@@ -1,16 +1,27 @@
 ---
 /**
- * Selector "Ordenar por" de la barra sticky del catálogo. Viaja junto al
- * buscador en la misma línea (flex, sin fila extra). El reordenamiento lo
- * cablea CatalogView a través de `data-sort-select`.
+ * Selector "Ordenar" de la barra sticky del catálogo. Comparte la línea con
+ * el buscador; el cableado del reordenamiento lo hace CatalogView vía
+ * `data-sort-select` (evento change → ?orden=).
+ *
+ * Tipografía de chips (label-sm: 12px, 500, mayúsculas, tracking) y
+ * etiquetas cortas ("PRECIO ↑"). Un `<select>` nativo dimensiona su ancho por
+ * la opción más ancha, así el valor cerrado se ve ENTERO en 375 y 320 sin
+ * elipsis ni max-width. El input de búsqueda conserva 16px porque iOS hace
+ * zoom al enfocar campos de texto; el select no: abre el picker nativo sin
+ * teclado, así que 12px acá no dispara zoom.
+ *
+ * La descripción completa de cada criterio vive en option[aria-label] (lo
+ * lee el lector de pantalla) y [title] (tooltip en desktop): visible
+ * "PRECIO ↑", anunciado "Precio: menor a mayor".
  */
 const SORT_OPTIONS = [
-  { value: 'relevancia', label: 'Relevancia' },
-  { value: 'precio-asc', label: 'Precio: menor a mayor' },
-  { value: 'precio-desc', label: 'Precio: mayor a menor' },
-  { value: 'nombre', label: 'Nombre (A–Z)' },
-  { value: 'novedades', label: 'Novedades' },
-  { value: 'populares', label: 'Popularidad' },
+  { value: 'relevancia', label: 'Relevancia', full: 'Relevancia (orden sugerido)' },
+  { value: 'precio-asc', label: 'Precio ↑', full: 'Precio: menor a mayor' },
+  { value: 'precio-desc', label: 'Precio ↓', full: 'Precio: mayor a menor' },
+  { value: 'nombre', label: 'Nombre A–Z', full: 'Nombre (A–Z)' },
+  { value: 'novedades', label: 'Novedades', full: 'Novedades (más recientes primero)' },
+  { value: 'populares', label: 'Populares', full: 'Popularidad (más votados primero)' },
 ];
 ---
 
@@ -18,47 +29,51 @@ const SORT_OPTIONS = [
   <label for="catalog-sort" class="visually-hidden">Ordenar perfumes por</label>
   <select id="catalog-sort" class="sort-select" data-sort-select>
     {SORT_OPTIONS.map((option) => (
-      <option value={option.value}>{option.label}</option>
+      <option
+        value={option.value}
+        aria-label={option.full}
+        title={option.full}
+      >{option.label}</option>
     ))}
   </select>
 </div>
 
 <style>
   .sort {
-    /* Compañero fijo del buscador: no se estira, cede ancho solo si hace
-       falta (flex-wrap envuelve recién cuando ya no entra nada). */
-    flex: 0 1 auto;
+    /* No cede ancho: achicarse volvería a cortar el texto. El que elástica
+       es el slot del buscador (flex-basis 0, min-width 0). */
+    flex: 0 0 auto;
   }
 
   .sort-select {
-    /* Mismo lenguaje visual del input de búsqueda: underline en vez de caja,
-       Montserrat, 16px para que iOS no haga zoom al enfocar y 44px de target
-       táctil (WCAG 2.2). */
+    /* underline del buscador + tipografía de chip: el control se lee como
+       parte del sistema, no como un campo secundario. */
     appearance: none;
     -webkit-appearance: none;
     font-family: var(--font-family);
-    font-size: 16px;
+    font-size: var(--font-label-sm-size);
     font-weight: var(--font-label-sm-weight);
-    letter-spacing: var(--font-label-sm-tracking);
+    line-height: 1.4;
+    letter-spacing: 0.08em; /* el 0.1em de los chips, 0.08 como en mobile */
+    text-transform: uppercase;
     color: var(--color-on-surface);
     background-color: transparent;
     border: none;
     border-bottom: var(--border-width) solid var(--color-outline-variant);
     border-radius: 0;
     min-height: 44px;
-    padding: 12px 24px 8px 0;
+    /* +2 px de aire a la izquierda del texto y chevron algo más separado:
+       la opción más ancha ("NOMBRE A–Z") dimensiona el select, y un colchón
+       extra evita que cualquier diferencia de render la vuelva a cortar. */
+    padding: 13px 22px 13px 2px;
     width: auto;
-    max-width: 152px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     cursor: pointer;
     color-scheme: dark;
     transition: border-color var(--transition-duration) var(--transition-easing);
     /* Chevron en --color-primary (#e9c176), el acento del sistema. */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23e9c176' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23e9c176' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 4px center;
+    background-position: right 2px center;
   }
 
   .sort-select:hover,
@@ -73,13 +88,5 @@ const SORT_OPTIONS = [
   .sort-select:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-  }
-
-  @media (max-width: 640px) {
-    .sort-select {
-      /* En 375 el buscador manda: el select se recorta a lo justo y su texto
-         se elide (las option completas se leen al abrir). */
-      max-width: 124px;
-    }
   }
 </style>

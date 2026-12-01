@@ -31,7 +31,20 @@ test.describe('Catálogo: Ordenar por', () => {
     const select = page.locator('[data-sort-select]');
     await expect(select).toBeVisible();
     await expect(select).toHaveId('catalog-sort');
-    await expect(page.locator('label[for="catalog-sort"]')).toBeAttached();
+    // NOMBRE ACCESIBLE: el label visualmente-oculto es la accessible name.
+    await expect(page.getByLabel('Ordenar perfumes por')).toHaveCount(1);
+    // Cada option conserva la descripción completa para lectores.
+    const ariaLabels = await select.locator('option').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('aria-label'))
+    );
+    expect(ariaLabels).toEqual([
+      'Relevancia (orden sugerido)',
+      'Precio: menor a mayor',
+      'Precio: mayor a menor',
+      'Nombre (A–Z)',
+      'Novedades (más recientes primero)',
+      'Popularidad (más votados primero)',
+    ]);
 
     const options = await select.locator('option').evaluateAll((els) =>
       els.map((el) => el.getAttribute('value'))
@@ -43,24 +56,71 @@ test.describe('Catálogo: Ordenar por', () => {
     expect(box!.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('no agrega una fila al toolbar en 375px (comparte línea con el buscador)', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  for (const width of [375, 320]) {
+    test(`en ${width}px comparte línea, no engrosa el sticky y las 6 opciones se leen completas`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await openDecants(page);
+
+      const toolbar = page.locator('.catalog-toolbar');
+      const withSort = (await toolbar.boundingBox())!.height;
+
+      // Misma línea que el buscador (antes de ocultar el select, que pasaría
+      // a no tener caja).
+      const inputBox = (await page.locator('[data-search-input]').boundingBox())!;
+      const selectBox = (await page.locator('[data-sort-select]').boundingBox())!;
+      expect(Math.abs(inputBox.y - selectBox.y)).toBeLessThan(8);
+      // El buscador conserva un ancho usable.
+      expect(inputBox.width).toBeGreaterThanOrEqual(130);
+
+      // Las 6 opciones, cerradas, sin elipsis: el texto (en mayúsculas, con
+      // el tracking efectivo) debe caber en el ancho del select menos sus
+      // paddings (a la derecha vive el chevron). Antes de ocultar el control.
+      await page.evaluate(() => document.fonts.ready);
+      const fits = await page.evaluate(() => {
+        const sel = document.querySelector('[data-sort-select]') as HTMLSelectElement;
+        const cs = getComputedStyle(sel);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const tracking = parseFloat(cs.letterSpacing) || 0;
+        const canvasSupportsTracking = 'letterSpacing' in ctx;
+        if (canvasSupportsTracking) {
+          (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tracking}px`;
+        }
+        const avail = sel.getBoundingClientRect().width - parseFloat(cs.paddingRight) - parseFloat(cs.paddingLeft);
+        return [...sel.options].map((o) => {
+          const label = (o.textContent || '').trim().toUpperCase();
+          const w =
+            ctx.measureText(label).width +
+            (canvasSupportsTracking ? 0 : label.length * tracking);
+          return { label, text: Math.round(w), avail: Math.round(avail), fits: w <= avail };
+        });
+      });
+      expect(fits.map((f) => f.label)).toEqual([
+        'RELEVANCIA', 'PRECIO ↑', 'PRECIO ↓', 'NOMBRE A–Z', 'NOVEDADES', 'POPULARES',
+      ]);
+      for (const option of fits) {
+        expect(option.fits, `la opción "${option.label}" se corta: ${option.text} > ${option.avail}px`).toBe(true);
+      }
+
+      await page.addStyleTag({ content: '.sort { display: none !important }' });
+      const withoutSort = (await toolbar.boundingBox())!.height;
+      // Misma línea: el select no puede sumar más de 10px al sticky.
+      expect(withSort - withoutSort).toBeLessThanOrEqual(10);
+    });
+  }
+
+  test('teclado: foco + ArrowDown cambia el criterio, la URL y el orden', async ({ page }) => {
     await openDecants(page);
+    await page.locator('[data-sort-select]').focus();
+    await page.keyboard.press('ArrowDown');
 
-    const toolbar = page.locator('.catalog-toolbar');
-    const withSort = (await toolbar.boundingBox())!.height;
-
-    // Mismo DOM sin el select = baseline del toolbar previo a esta feature.
-    await page.addStyleTag({ content: '.sort { display: none !important }' });
-    const withoutSort = (await toolbar.boundingBox())!.height;
-    expect(withSort - withoutSort).toBeLessThanOrEqual(50);
-
-    // Y en la práctica van en la misma línea (misma y).
-    await page.evaluate(() => document.querySelectorAll('.sort').forEach((el) => el.remove()));
-    await page.reload({ waitUntil: 'networkidle' });
-    const inputBox = (await page.locator('[data-search-input]').boundingBox())!;
-    const selectBox = (await page.locator('[data-sort-select]').boundingBox())!;
-    expect(Math.abs(inputBox.y - selectBox.y)).toBeLessThan(8);
+    await expect(page.locator('[data-sort-select]')).toHaveValue('precio-asc');
+    await expect(page).toHaveURL(/orden=precio-asc/);
+    const prices = (await visibleAttr(page, 'data-price'))
+      .filter((p) => p !== '')
+      .map(Number);
+    expect(prices.length).toBeGreaterThan(2);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
 
   test('precio-asc: ordena las visibles por data-price y empuja ?orden=', async ({ page }) => {
