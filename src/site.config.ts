@@ -49,7 +49,8 @@ export const site = {
   // v36: nuevo perfume Bade'e Al Oud Honor & Glory (decant 5 ml $7.000))
   // v37: vuelve el stock del frasco 100 ml en Hayaati (black), Hayaati Florence y Hayaati Gold Elixir)
   // v38: precio del frasco en Hayaati (black) y Hayaati Florence: $65.000)
-  dataVersion: '38',
+  // v39: frascos 100 ml nuevos en Yara Elixir ($85.000), Hawas Kobra ($90.000), Aquatica ($75.000) y Reflection ($95.000))
+  dataVersion: '39',
   instagramHandle: 'atomiza.cba',
   instagramUrl: 'https://instagram.com/atomiza.cba',
   tiktokHandle: 'atomiza.cba',
