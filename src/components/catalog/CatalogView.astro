@@ -1,6 +1,7 @@
 ---
 import Filters from '@/components/catalog/Filters.astro';
 import Search from '@/components/catalog/Search.astro';
+import SortSelect from '@/components/catalog/SortSelect.astro';
 import ProductGrid from '@/components/catalog/ProductGrid.astro';
 import CatalogModeSwitch from '@/components/catalog/CatalogModeSwitch.astro';
 import type { Perfume, GenderFilter } from '@/data/types';
@@ -48,7 +49,8 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
         <Filters currentFilter={initialFilter} />
       </div>
       <div class="toolbar-search">
-        <Search />
+        <div class="toolbar-search-slot"><Search /></div>
+        <SortSelect />
       </div>
     </div>
   </div>
@@ -72,14 +74,22 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
   import { createListController } from '@/utils/list-controller';
   import { buildResultsText, cardMatches, normalizeFilter } from '@/utils/catalogo';
   import { readSearchIndex, syncSearchInput, writeSearchToUrl } from '@/utils/search-page';
+  import { SORT_PARAM, normalizeSort, sortCards, applyCardOrder } from '@/utils/sort-cards';
+  import type { SortCriterion } from '@/utils/sort-cards';
 
   interface CatalogState {
     search: string;
     filter: string;
+    sort: SortCriterion;
   }
 
   // analytics de lista: una sola vez por entrada, después del primer pintado.
   let listAnnounced = false;
+
+  // Orden SSR original por grilla: volver a "Relevancia" restaura el pintado
+  // del server (el DOM ya no lo tiene una vez reordenado). Se re-captura si el
+  // elemento grid cambia, que es lo que hace View Transitions al navegar.
+  let sortBaseline: { grid: Element; order: HTMLElement[] } | null = null;
 
   const controller = createListController<CatalogState>({
     id: 'catalogo',
@@ -91,10 +101,13 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
     readState: (url) => ({
       filter: normalizeFilter(url.searchParams.get('filter')),
       search: url.searchParams.get('search') || '',
+      sort: normalizeSort(url.searchParams.get(SORT_PARAM)),
     }),
     writeUrl: (state) => {
       writeSearchToUrl(state.search, {
         filter: state.filter === 'all' ? null : state.filter,
+        // Relevancia = orden SSR: no contamina la URL param.
+        [SORT_PARAM]: state.sort === 'relevancia' ? null : state.sort,
       });
     },
     index: () => readSearchIndex('search-index'),
@@ -115,6 +128,9 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
         button.classList.toggle('filter-chip--active', active);
         button.setAttribute('aria-pressed', String(active));
       });
+      // El select refleja el estado lógico (URL directa, popstate, VT).
+      const select = document.querySelector<HTMLSelectElement>('[data-sort-select]');
+      if (select && select.value !== state.sort) select.value = state.sort;
     },
     bindControls(ctl) {
       document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((button) => {
@@ -125,6 +141,16 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
           });
         });
       });
+      const select = document.querySelector<HTMLSelectElement>('[data-sort-select]');
+      if (select) {
+        bindOnce(select, (el) => {
+          // update() empuja la URL (pushState), sincroniza y re-aplica: el
+          // reordenamiento corre en afterApply, después del filtrado.
+          el.addEventListener('change', () => {
+            ctl.update({ sort: normalizeSort(el.value) });
+          });
+        });
+      }
     },
     onSearch: (state) => {
       // Solo al escribir: un chip no debe emitir analytics de búsqueda.
@@ -139,7 +165,26 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
       // reset acá garantiza un view_item_list por entrada, no uno por sesión.
       listAnnounced = false;
     },
-    afterApply() {
+    afterApply(visible, state) {
+      // Orden sobre las cards ya filtradas: sortCards no toca el display y
+      // applyCardOrder mueve los nodos existentes (los ocultos quedan
+      // ocultos, quick-add conserva sus listeners por delegación global).
+      const grid = document.querySelector('.product-grid');
+      if (grid) {
+        const cards = Array.from(grid.querySelectorAll<HTMLElement>('.product-card'));
+        if (state.sort === 'relevancia') {
+          // popstate puede volver a relevancia sin re-render: restaurar el
+          // orden SSR capturado antes de cualquier reordenamiento.
+          if (sortBaseline && sortBaseline.grid === grid) {
+            applyCardOrder(grid, sortBaseline.order);
+          }
+        } else {
+          if (!sortBaseline || sortBaseline.grid !== grid) {
+            sortBaseline = { grid, order: cards.slice() };
+          }
+          applyCardOrder(grid, sortCards(cards, state.sort));
+        }
+      }
       if (listAnnounced) return;
       listAnnounced = true;
       // rAF: espera a que el primer filtrado asiente el DOM antes de medir.
@@ -244,15 +289,32 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
   }
 
   .toolbar-search {
+    /* Buscador + "Ordenar por" comparten la línea: la barra sticky no crece
+       una fila extra. El input elástica, el select cede ancho recién cuando
+       ya no entra (min-width 0 + flex-wrap en contenedores chicos). */
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  /* El slot (propio de este template, con su scope) elástica; la raíz de
+     Search.astro dentro llena el 100%. Base 0 para que no envuelva: el
+     width:100% de `.search` sería la base y se comería la línea entera. */
+  .toolbar-search-slot {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
   }
 
   @media (min-width: 768px) {
     .toolbar-search {
       grid-column: 3;
       justify-self: end;
-      max-width: 280px;
+      /* 440 = ~280 de input + select de orden, la columna lo permite. */
+      max-width: 440px;
     }
   }
 

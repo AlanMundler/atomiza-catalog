@@ -19,7 +19,7 @@ Decisiones tomadas durante la implementación:
 
 - **Relacionados conserva el orden por relevancia** (no por stock). El simil más parecido va primero; la disponibilidad se señaliza con chip y la ficha sin stock tiene recuperación. El orden por stock aplica a los listados: catálogo, familias y notas.
 - **Sticky-buy de la ficha**: se mantiene, pero aparece solo cuando el CTA del buybox sale de pantalla (nunca dos "Agregar" visibles).
-- **Selector de orden novedad/precio**: no implementado (requiere estado en URL y una fila más en la barra sticky). El default por stock cubre el caso importante; queda como propuesta.
+- **Selector de orden**: implementado en el catálogo (Relevancia, Precio ↑/↓, Nombre, Novedades y Popularidad). `addedAt` se backfilleó desde el historial de git y `fragranticaVotes` se extrajo de Fragrantica (76/77; falta `rouat-ajial`, que no tiene ficha).
 - **`/envios/`**: pendiente de un dato del dueño (rango de costo y tiempo real del Uber). No se publican cifras sin confirmar.
 - **Línea "≈ X pumpidas" del decant**: pendiente del mismo dato (rendimiento real del decant de 5 ml).
 

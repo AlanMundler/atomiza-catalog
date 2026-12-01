@@ -29,6 +29,13 @@ export interface Perfume {
   sizes: PerfumeSize[];
   /** Único lector: desempate en utils/quiz.ts (recommendPerfumes). */
   featured: boolean;
+  /** Fecha de alta en el catálogo (YYYY-MM-DD). Alimenta el orden "Novedades".
+   *  En los 77 perfumes existentes se backfilleó desde git: los que ya estaban
+   *  en el primer commit comparten fecha, así que dentro de ese grupo el orden
+   *  cae al desempate alfabético. Las altas nuevas llevan la fecha real. */
+  addedAt?: string;
+  /** Cantidad de votos en Fragrantica. Alimenta el orden "Popularidad". */
+  fragranticaVotes?: number;
   /** Precio aproximado del frasco completo original (ARS). Opcional: si existe, se muestra como anclaje en la ficha. */
   originalPrice?: number;
 }

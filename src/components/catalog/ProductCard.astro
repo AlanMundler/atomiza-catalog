@@ -38,12 +38,18 @@ const isOutOfStock = stockStatus === 'out-of-stock';
   (un <button> dentro de un <a> es HTML inválido y rompe teclado/lectores).
   El link interno usa stretched-link y cubre toda la card igual que antes. -->
 {/* role=listitem: el padre ProductGrid expone role=list. */}
+{/* data-price/name/added-at/votes: alimentan utils/sort-cards.ts (Ordenar
+   por). Son invisibles; los campos opcionales van vacíos si faltan. */}
 <div
   class="product-card"
   role="listitem"
   data-perfume-id={perfume.id}
   data-gender={perfume.gender}
   data-search={`${perfume.brand} ${perfume.name} ${perfume.olfactoryFamily}`.toLowerCase()}
+  data-price={selectedSize ? String(selectedSize.price) : ''}
+  data-name={perfume.name}
+  data-added-at={perfume.addedAt || ''}
+  data-votes={perfume.fragranticaVotes != null ? String(perfume.fragranticaVotes) : ''}
 >
   <a
     href={`${site.basePath}producto/${perfume.slug}/`}

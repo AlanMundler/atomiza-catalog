@@ -92,6 +92,7 @@ drawer de carrito, modal de pedido, cookie banner y FAB de WhatsApp.
 | `hub.ts` | buscador del hub “por aroma”, casas y contadores |
 | `search-page.ts` | mecánica compartida de las páginas con búsqueda (URL, fuzzy, visibilidad, contadores) |
 | `list-controller.ts` | controlador común de catálogo y hub: URL→estado→DOM, listeners `search:change`/`popstate`, contador y empty state; la página solo aporta el criterio y sus bindings |
+| `sort-cards.ts` | orden client-side del catálogo: comparadores puros (precio, nombre, `addedAt`, votos) y reorden de nodos sin re-render |
 | `perfumes-client.ts` | fetch del catálogo + caché en `localStorage` validada por `dataVersion` |
 | `related.ts` | “Podría interesarte” (score por familia/notas/género) |
 | `layering.ts` | roles, afinidad y combos disponibles de layering |
@@ -112,7 +113,7 @@ drawer de carrito, modal de pedido, cookie banner y FAB de WhatsApp.
 
 | Archivo | Contenido | ¿Se edita a mano? |
 |---|---|---|
-| `perfumes.json` | catálogo: marca, nombre, género, familia, notas, descripción, imágenes, talles con precio y stock | **sí** (stock y precios) |
+| `perfumes.json` | catálogo: marca, nombre, género, familia, notas, descripción, imágenes, talles con precio y stock, `addedAt` (alta) y `fragranticaVotes` (popularidad) | **sí** (stock y precios) |
 | `types.ts` | tipos del dominio (`Perfume`, `PerfumeSize`, `CartItem`, …) | solo si cambia el schema |
 | `familias.ts` | familias olfativas derivadas del catálogo | no (deriva) |
 | `notas.ts` | notas olfativas + textos + imagen de cada nota | sí (contenido) |
@@ -145,12 +146,19 @@ localización, copy del hero, opciones de entrega/pago, `storage` (claves de loc
 ## 5. Recetas
 
 ### Agregar un perfume (decant)
-1. Copiar la foto a `public/images/perfumes/<slug>.avif`.
+1. Copiar la foto a `public/images/perfumes/<slug>.avif` (recortada como el resto: `trim` threshold 15).
 2. Agregar el objeto en `src/data/perfumes.json` (copiar uno existente y cambiar `id`, `slug`, `brand`, `name`,
-   `gender`, `olfactoryFamily`, `description`, `notes`, `images`, `sizes` con `ml: 5`).
+   `gender`, `olfactoryFamily`, `description`, `notes`, `images`, `sizes` con `ml: 5`, `addedAt` con la fecha de hoy
+   y `fragranticaVotes` con los votos de su ficha de Fragrantica si existe).
 3. `node scripts/image-dims.mjs` (para que la card tenga width/height).
 4. Subir `dataVersion` en `src/site.config.ts`.
 5. `npm test && npm run lint && npm run build`, revisar `/producto/<slug>/` y `/catalogo/decants/`.
+
+### Ordenar el catálogo
+El select “Ordenar” de `/catalogo/decants/` y `/catalogo/frascos/` usa `src/utils/sort-cards.ts` y viaja en la URL
+como `?orden=precio-asc|precio-desc|nombre|novedades|populares` (sin param = relevancia/orden SSR).
+`novedades` usa `addedAt`; `populares` usa `fragranticaVotes` (los perfumes sin dato van al final).
+El render de esos atributos está en `ProductCard.astro` (`data-price`, `data-name`, `data-added-at`, `data-votes`).
 
 ### Agregar un frasco cerrado
 En el mismo perfume, agregar a `sizes` una entrada `{ "ml": 100, "price": <ARS>, "stock": <n> }`.

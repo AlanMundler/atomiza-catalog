@@ -78,9 +78,22 @@ Si el usuario ya pasó algún dato en el mensaje, no preguntarlo de nuevo.
        { "ml": 5, "price": <precio>, "stock": 10 }
      ],
      "isBoutiqueExclusive": false,
-     "featured": false
+     "featured": false,
+     "addedAt": "<fecha de hoy YYYY-MM-DD>",
+     "fragranticaVotes": <int>
    }
    ```
+
+   **Campos para ordenar:**
+   - `addedAt`: fecha de alta en el catálogo, `YYYY-MM-DD`. Para un perfume nuevo
+     es la fecha de hoy. Alimenta el orden "Novedades".
+   - `fragranticaVotes`: cantidad de votos que tiene el perfume en Fragrantica.
+     Se lee de la ficha (`https://www.fragrantica.es/perfume/<Marca>/<Nombre>-<id>.html`):
+     abrirla con Playwright (Node `fetch` da 403 por Cloudflare, pero
+     `chromium.launch()` entra), tomar `document.body.innerText` y buscar
+     `([\d.,]+)\s*votos` (es-ES usa punto de miles: `8.479` → `8479`). Pausar ~1,5 s
+     entre fichas. Si la página no muestra el dato, omitir el campo (no inventar).
+     Alimenta el orden "Popularidad".
 
    Si el usuario dio precio del frasco original, agregar `"originalPrice": <precio>`
    (anclaje "cuesta aproximadamente" en la ficha). Chequear que `slug`/`id` no
