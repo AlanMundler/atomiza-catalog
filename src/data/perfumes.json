@@ -1021,7 +1021,7 @@
         },
         {
           "ml": 100,
-          "price": 55000,
+          "price": 65000,
           "stock": 1
         }
       ],
@@ -1332,12 +1332,12 @@
         },
         {
           "ml": 100,
-          "price": 60000,
+          "price": 65000,
           "stock": 1
         }
       ],
       "featured": false,
-      "originalPrice": 60000
+      "originalPrice": 65000
     },
     {
       "id": "hawas-ice",
