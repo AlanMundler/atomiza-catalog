@@ -103,7 +103,7 @@ drawer de carrito, modal de pedido, cookie banner y FAB de WhatsApp.
 | `body-scroll.ts` | libera el `overflow` del body al cerrar drawer/modal |
 | `view-transitions.ts` | ciclo de vida `astro:page-load` con `ClientRouter` (evita listeners duplicados) |
 | `analytics-client.ts` | eventos GA4/Meta/TikTok (solo con consentimiento) |
-| `home-random.ts` | sorteo de las cards de la home moviendo los nodos SSR (sin fetch ni HTML duplicado) |
+| `home-random.ts` | sorteo de las 4 cards de la home sobre todo el catálogo (fetch cacheado + `homeCardHtml`) |
 | `text.ts` | `normalizeText` (minúsculas sin acentos) y `slugify` (slugs estables de familias/casas) |
 | `jsonld.ts` | `jsonLd()`: serialización + escape `<` para los bloques `application/ld+json` |
 | `consent.ts` | consentimiento de cookies: estado en `localStorage`, carga diferida de GA/Meta/TikTok y puente SecurePrivacy opcional |
@@ -209,7 +209,7 @@ Opciones en `site.config.ts` (`delivery`, `payment`); formato del mensaje en `ut
 3. **JSON-LD** (`Product`, `Store`, `BreadcrumbList`, `FAQPage`): es lo que habilita rich results. Si se centraliza
    el helper, conservar el escape `\u003c` dentro de `<script>`.
 4. **`dataVersion`**: es la única invalidación de caché del catálogo. Subir siempre que cambien datos publicados.
-5. **`is:global` de `ProductCard`** y los atributos `data-perfume-id` / `data-quick-add`: los usan el sorteo de la home,
+5. **Los atributos `data-perfume-id` / `data-quick-add`** y las clases `.product-card*`: los usan el sorteo de la home,
    el quick-add y el analytics. Si se cambia el markup, conservarlos.
 6. **`trailingSlash: 'always'`** y el filtro del sitemap: no “simplificar” sin revisar URLs canónicas.
 7. **`devToolbar: { enabled: false }`**: activarlo inyecta HTML que rompe los e2e.

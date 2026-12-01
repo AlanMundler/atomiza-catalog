@@ -15,7 +15,7 @@ Punto de partida: el HTML pesaba 9.632 KB y la home bajaba 86 KB de catálogo so
 | Mejora | Evidencia |
 |---|---|
 | **Consentimiento inline → módulo** `src/utils/consent.ts` | −1.167 KB de HTML; 0 páginas con GA inline; chunk de 7,7 KB (2,7 KB gzip) cacheado; 7 tests |
-| **Card con una sola fuente de verdad** | pool SSR de 12 `ProductCard` y `initHomeRandom` moviendo nodos: `homeCardHtml` eliminado; la home ya no descarga el catálogo (86 KB menos) |
+| **CSS de la card en `global.css`** | `ProductCard.astro` ya no inlinea 5,6 KB por página; las cards inyectadas por JS (sorteo de la home) se estilan igual. El markup string de la home se mantiene a propósito para sortear sobre los 76 perfumes sin inflar el HTML |
 | **`list-controller.ts` compartido** | catálogo y hub: −114 líneas en los `<script>`, una sola máquina de estado; 4 tests unitarios + 2 e2e nuevos del hub |
 | **CSS de card y FAQ en `global.css`** | −812 KB de CSS inline (se repetía en ~77 páginas); ahora viaja en el asset compartido (139 KB, +4 KB minificado) |
 | **`jsonLd()` helper** | 13 bloques JSON-LD unificados, escape `<` garantizado |
@@ -44,7 +44,7 @@ Resultado global: **HTML 9.632 → 7.611 KB (−21 %)** con más tests (216 → 
 | 5 | **Carrito sin HTML por strings** | `cart-ui.ts` arma el drawer concatenando strings y escapando campo por campo; un `<template>` + `textContent` elimina el vector de escape manual | M | M (e2e del drawer) |
 | 6 | **Modelo de datos más chico** | `id` ≡ `slug` en el 100% de los registros; `CartItem.size` guarda `price/stock` que nunca se confían (se re-resuelven); `inspiraciones.ts` copia marca/nombre/familia del perfume | A | A (migración de `localStorage` + textos visibles) |
 | 7 | **Un solo vocabulario de género** | Conviven `masculino|femenino|unisex`, `GenderFilter` con `all` y el quiz con `para-el|para-ella|indistinto` (el quiz ya delega el filtro en `catalogo.genderMatches`) | M | B |
-| 8 | **Afinar el pool de la home** | El pool SSR de 12 es fijo por build: 64 perfumes no pueden aparecer hasta el próximo deploy. Opciones sin volver al HTML en JS: pool más grande (cuesta ~2 KB por card), rotación determinística por deploy, o curar con `featured` y convertir la home en "selección" en vez de azar | B | B |
+| 8 | **Unificar el markup de la card de la home** | `homeCardHtml()` (string) replica a `ProductCard.astro` para sortear sobre los 76 sin inflar el HTML. Opciones sin perder variedad: endpoint build-time con cards pre-renderizadas (Container API) o `<template>` clonado; hoy el costo es 33 líneas y un fetch de 86 KB ya cacheado | M | M |
 
 ---
 
@@ -74,8 +74,9 @@ Verificación: e2e del drawer + test unitario del render con datos con `<` y com
 
 ## Lo que NO conviene hacer
 
-- **No** volver a generar las cards de la home por JS (`homeCardHtml`): duplicaba markup y obligaba a bajar el
-  catálogo completo para sortear 4 cards.
+- **No** reemplazar el sorteo de la home por un pool SSR fijo: se probó y los mismos 12 perfumes se repetían
+  entre visitas (el dueño lo reportó). Hoy la home sortea 4 de los 76 y paga 33 líneas de markup duplicado;
+  el CSS sí está unificado en `global.css`.
 - **No** mover más CSS de componentes a `global.css` sin medir: la ganancia existe cuando el componente se repite
   en decenas de páginas (card, FAQ); en un componente de una sola página agrega peso a todas.
 - **No** convertir `layering.ts`, `quiz-profiles.ts`, `notas.ts`, `guias.ts` ni `resenas.ts` a JSON: son

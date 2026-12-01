@@ -74,7 +74,7 @@ Todo lo afirmado abajo se verificó con comandos; no hay estimaciones sin medir.
 | `.slice()` redundante tras `.filter()` | 1 | eliminado |
 | Changelog manual de `dataVersion` | 34 versiones | se dejó como está (ver `MEJORAS.md`, automatización propuesta) |
 | Cableado de búsqueda catálogo↔hub | ~395 líneas en 2 scripts | `src/utils/list-controller.ts` + config por página: −114 líneas en los `<script>`, una sola máquina de estado, 4 tests unitarios y 2 e2e nuevos |
-| Card de producto | SSR en `ProductCard` + string `homeCardHtml()` | pool SSR de 12 cards y `initHomeRandom` moviendo nodos: `homeCardHtml` eliminado y la home deja de descargar 86 KB de catálogo |
+| Card de producto | SSR en `ProductCard` + string `homeCardHtml()` | CSS unificado en `global.css`; la home volvió a sortear sobre todo el catálogo con markup string (el pool SSR fijo repetía los mismos 12) |
 
 Duplicaciones/pendientes **no aplicados** (documentados en `MEJORAS.md`): CSS de card/FAQ repetido por página
 (~370 KB de HTML), bundle del quiz (33 KB) y modelo de datos (`id`≡`slug`, snapshot en `CartItem.size`).
@@ -97,8 +97,9 @@ Duplicaciones/pendientes **no aplicados** (documentados en `MEJORAS.md`): CSS de
   90/100 ml), `copy-perfumes.mjs` decía “32KB” (son 91 KB), `guiones-reels` decía “37 decants” (son 76).
   Todo corregido; `CLAUDE.md` pasó a ser un puntero a `AGENTS.md` para no mantener dos copias.
 - **Card duplicada**: el markup de la card existía en `ProductCard.astro` (SSR) y como string en `homeCardHtml()`,
-  con `is:global` solo para sostener la copia. Hoy la home renderiza un pool SSR de 12 cards y `initHomeRandom`
-  **mueve nodos**; `homeCardHtml` ya no existe y la home no descarga el catálogo (86 KB menos por visita).
+  y el `<style is:global>` del componente solo sostenía la copia. Hoy el CSS vive en `global.css` (una sola
+  definición cacheada) y la home **volvió a sortear 4 de los 76** con `homeCardHtml`: se probó el pool SSR fijo de
+  12 y repetía los mismos perfumes entre visitas.
 - **Cableado duplicado de listas**: catálogo y hub repetían URL→estado→DOM, guardas anti-view-transition y
   contadores. Hoy comparten `src/utils/list-controller.ts`; los scripts de página son configuración.
 
