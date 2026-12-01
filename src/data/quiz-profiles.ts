@@ -40,6 +40,7 @@ export const QUIZ_PROFILES: Record<string, PerfumeProfile> = {
   mayar: { styles: ['floral', 'frutal'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'notoria', weather: ['calor'] },
   angham: { styles: ['dulce-vainilla', 'ambarado-especiado'], occasions: ['todo-el-dia', 'noche'], intensity: 'notoria', weather: ['frio'] },
   'badee-al-oud-sublime': { styles: ['frutal', 'floral'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'notoria', weather: ['calor'] },
+  'bade-e-al-oud-honor-glory': { styles: ['dulce-vainilla', 'ambarado-especiado', 'frutal'], occasions: ['noche', 'especiales'], intensity: 'intensa', weather: ['frio'] },
   'hayaati-florence': { styles: ['floral', 'citrico-fresco', 'dulce-vainilla'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'sutil', weather: ['calor'] },
   'confidential-private-gold': { styles: ['frutal', 'dulce-vainilla'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'intensa', weather: ['calor'] },
   'oud-lail-maleki': { styles: ['dulce-vainilla', 'ambarado-especiado', 'floral'], occasions: ['noche', 'especiales'], intensity: 'intensa', weather: ['frio'] },

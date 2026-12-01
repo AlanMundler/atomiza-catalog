@@ -1257,6 +1257,47 @@
       "originalPrice": 80000
     },
     {
+      "id": "bade-e-al-oud-honor-glory",
+      "slug": "bade-e-al-oud-honor-glory",
+      "brand": "Lattafa Perfumes",
+      "name": "Bade'e Al Oud Honor & Glory",
+      "gender": "unisex",
+      "olfactoryFamily": "Dulce Especiado",
+      "description": "Creación original de Lattafa, sin imitar a nadie. Piña en almíbar y crème brûlée sobre un corazón especiado de canela, cúrcuma y pimienta negra, con fondo de vainilla, sándalo, cachemira y musgo de roble. Gourmand cálido y cremoso: mejor de noche y en el frío.",
+      "notes": {
+        "top": [
+          "Piña",
+          "Crème Brûlée"
+        ],
+        "heart": [
+          "Canela",
+          "Cúrcuma",
+          "Pimienta Negra",
+          "Benzoína"
+        ],
+        "base": [
+          "Vainilla",
+          "Sándalo",
+          "Cachemira",
+          "Musgo de Roble"
+        ]
+      },
+      "images": [
+        {
+          "src": "images/perfumes/bade-e-al-oud-honor-glory.avif",
+          "alt": "Lattafa Bade'e Al Oud Honor & Glory"
+        }
+      ],
+      "sizes": [
+        {
+          "ml": 5,
+          "price": 7000,
+          "stock": 10
+        }
+      ],
+      "featured": false
+    },
+    {
       "id": "hayaati-florence",
       "slug": "hayaati-florence",
       "brand": "Lattafa Perfumes",

@@ -46,7 +46,8 @@ export const site = {
   // v33: Hayaati Florence corregido: decant con stock, frasco cerrado sin stock)
   // v34: Hayaati Gold Elixir sin stock en el frasco cerrado de 100 ml)
   // v35: precios de frascos: Odyssey Mega Man 70k, Philos Pura 60k, Victoria 85k, L'Intrude 65k, Mayar Natural Intense 65k, Angham 80k, Bade'e Al Oud Sublime 80k)
-  dataVersion: '35',
+  // v36: nuevo perfume Bade'e Al Oud Honor & Glory (decant 5 ml $7.000))
+  dataVersion: '36',
   instagramHandle: 'atomiza.cba',
   instagramUrl: 'https://instagram.com/atomiza.cba',
   tiktokHandle: 'atomiza.cba',
