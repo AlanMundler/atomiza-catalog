@@ -109,6 +109,83 @@ test.describe('Catálogo: Ordenar por', () => {
     });
   }
 
+  for (const width of [1024, 1280, 1440]) {
+    test(`en ${width}px: buscador con placeholder completo, orden de hermano y la barra no crece`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openDecants(page);
+
+      const toolbar = page.locator('.catalog-toolbar');
+      const withSort = (await toolbar.boundingBox())!.height;
+
+      const inputBox = (await page.locator('[data-search-input]').boundingBox())!;
+      const selectBox = (await page.locator('[data-sort-select]').boundingBox())!;
+      // Ancho cómodo y placeholder entero ("Buscar perfume o marca...").
+      expect(inputBox.width).toBeGreaterThanOrEqual(280);
+      await page.evaluate(() => document.fonts.ready);
+      const placeholderFits = await page.evaluate(() => {
+        const input = document.querySelector('[data-search-input]') as HTMLInputElement;
+        const cs = getComputedStyle(input);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const w = ctx.measureText(input.placeholder).width;
+        const avail = input.getBoundingClientRect().width
+          - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return { w: Math.round(w), avail: Math.round(avail) };
+      });
+      expect(
+        placeholderFits.w <= placeholderFits.avail,
+        `placeholder ${placeholderFits.w}px no entra en ${placeholderFits.avail}px`
+      ).toBe(true);
+
+      // Filtros a la izquierda (pegados al borde del container) y el grupo
+      // buscador+orden pegado a la derecha: la distancia entre grupos es el
+      // espacio sobrante, con el select cerrando la fila.
+      const filtersBox = (await page.locator('.toolbar-filters').boundingBox())!;
+      const rowBox = (await page.locator('.toolbar-content').boundingBox())!;
+      const rightGroupLeft = Math.min(inputBox.x, selectBox.x);
+      expect(filtersBox.x - rowBox.x).toBeLessThan(4);
+      expect(rowBox.x + rowBox.width - (selectBox.x + selectBox.width)).toBeLessThan(4);
+      expect(rightGroupLeft - (filtersBox.x + filtersBox.width)).toBeGreaterThanOrEqual(16);
+
+      // Misma línea y altura del select sin crecer la fila.
+      expect(Math.abs(inputBox.y - selectBox.y)).toBeLessThan(8);
+      expect(selectBox.height).toBeGreaterThanOrEqual(44);
+
+      // Sin recortar nada, las 6 opciones se leen completas (desktop: 14px,
+      // no mayúsculas; el select dimensiona por la opción más ancha).
+      const fits = await page.evaluate(() => {
+        const sel = document.querySelector('[data-sort-select]') as HTMLSelectElement;
+        const cs = getComputedStyle(sel);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const tracking = parseFloat(cs.letterSpacing) || 0;
+        const supports = 'letterSpacing' in ctx;
+        if (supports) {
+          (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tracking}px`;
+        }
+        const avail =
+          sel.getBoundingClientRect().width - parseFloat(cs.paddingRight) - parseFloat(cs.paddingLeft);
+        return [...sel.options].map((o) => {
+          const raw = (o.textContent || '').trim();
+          const label = cs.textTransform === 'uppercase' ? raw.toUpperCase() : raw;
+          const w = ctx.measureText(label).width + (supports ? 0 : label.length * tracking);
+          return { label, text: Math.round(w), avail: Math.round(avail), fits: w <= avail };
+        });
+      });
+      expect(fits.map((f) => f.label)).toEqual([
+        'Relevancia', 'Precio ↑', 'Precio ↓', 'Nombre A–Z', 'Novedades', 'Populares',
+      ]);
+      for (const option of fits) {
+        expect(option.fits, `la opción "${option.label}" se corta: ${option.text} > ${option.avail}px`).toBe(true);
+      }
+
+      // La barra no crece por el select: ocultarlo no debe bajar >8 px.
+      await page.addStyleTag({ content: '.sort { display: none !important }' });
+      const withoutSort = (await toolbar.boundingBox())!.height;
+      expect(Math.abs(withSort - withoutSort)).toBeLessThanOrEqual(8);
+    });
+  }
+
   test('teclado: foco + ArrowDown cambia el criterio, la URL y el orden', async ({ page }) => {
     await openDecants(page);
     await page.locator('[data-sort-select]').focus();

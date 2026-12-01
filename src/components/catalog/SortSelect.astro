@@ -89,4 +89,21 @@ const SORT_OPTIONS = [
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+
+  @media (min-width: 768px) {
+    /* Desktop: hermano del buscador, no chip. 14px normal-case con el
+       mismo peso/aires que el input de 16px; `line-height: 44px` centra el
+       texto en la caja exacta del input, así las líneas base calzan. La
+       tipografía de chip (12px mayúsculas) queda solo en mobile, aprobada
+       en 375/320. */
+    .sort-select {
+      font-size: 14px;
+      font-weight: var(--font-body-md-weight);
+      letter-spacing: 0.02em;
+      text-transform: none;
+      line-height: 43px; /* 44 de caja menos el borde: mismo alto exacto que el input */
+      padding: 0 24px 0 2px;
+      min-height: 44px;
+    }
+  }
 </style>

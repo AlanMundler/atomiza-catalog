@@ -99,4 +99,24 @@ const filters: { value: GenderFilter; label: string }[] = [
       letter-spacing: 0.08em;
     }
   }
+
+  /* Desktop/tablet: la tira vive a la IZQUIERDA de la fila (los chips ya no
+   se centran bajo el buscador) y NUNCA envuelve: si el ancho aprieta,
+   scrollea. Un wrap sumaría una fila de 44px al sticky. */
+  @media (min-width: 768px) {
+    .filters {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+    }
+  }
 </style>

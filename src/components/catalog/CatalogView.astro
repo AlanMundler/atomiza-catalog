@@ -267,24 +267,29 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
     align-items: center;
   }
 
-  @media (min-width: 768px) {
-    .toolbar-content {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: var(--spacing-stack-md);
-    }
-  }
-
   .toolbar-filters {
     width: 100%;
     max-width: 100%;
   }
 
   @media (min-width: 768px) {
+    /* Desktop: una sola fila con jerarquía clara — chips de género a la
+       izquierda (pueden scrollear si el ancho aprieta) y el grupo
+       buscador+orden a la derecha. La grilla de 3 columnas con el centro
+       "equilibrado" dejaba un vacío enorme a la izquierda y un buscador de
+       ~220 px que no mostraba el placeholder. */
+    .toolbar-content {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
     .toolbar-filters {
-      grid-column: 2;
-      justify-self: center;
+      /* Base auto: ocupa lo que piden los chips y cede espacio al buscador. */
+      width: auto;
+      flex: 0 1 auto;
+      min-width: 0;
     }
   }
 
@@ -311,10 +316,12 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
 
   @media (min-width: 768px) {
     .toolbar-search {
-      grid-column: 3;
-      justify-self: end;
-      /* 440 = ~280 de input + select de orden, la columna lo permite. */
-      max-width: 440px;
+      /* Grupo buscador+orden a la derecha: 480 = ~360 de input (placeholder
+         completo con aire) + select de orden + gap. Cede solo si el ancho
+         aprieta (768–900). */
+      width: auto;
+      flex: 0 1 480px;
+      max-width: 480px;
     }
   }
 
