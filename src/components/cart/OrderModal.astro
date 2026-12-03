@@ -820,8 +820,10 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     content: '';
     position: absolute;
     top: 16px;
-    left: 16px;
-    right: 16px;
+    /* Conecta el centro del primer círculo con el del último (3 items
+       flex:1): así la línea no sobresale antes del 1 ni después del 3. */
+    left: 16.6667%;
+    right: 16.6667%;
     height: 2px;
     background-color: var(--color-outline-variant);
     z-index: 0;
@@ -894,6 +896,10 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   }
 
   @media (max-width: 479px) {
+    .stepper-list::before {
+      top: 14px;
+    }
+
     .stepper-circle {
       width: 28px;
       height: 28px;

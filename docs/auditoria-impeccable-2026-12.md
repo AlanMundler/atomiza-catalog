@@ -183,3 +183,21 @@ Se ejecutaron las correcciones de la auditoría. Verificación posterior: `npm t
 - Pool liviano para el sorteo de la home: requiere cambiar el contrato de `home-random.ts` y su cobertura; queda como mejora medida.
 - `document.execCommand('copy')`: se conserva como fallback real para navegadores sin Clipboard API; el hint de deprecación es esperado.
 
+## Ronda 2 — simetría y full responsive (2026-12-03)
+
+Pasada de ajuste visual sobre lo anterior, sin cambios de identidad (paleta, Montserrat, radios y jerarquía intactos).
+
+| Zona | Ajuste |
+|---|---|
+| Carrito 320–390 | Título en 1 línea (20px y “Vaciar” icon-only ≤380); marca completa (11px) y nombre a 2 líneas; controles apilados en 2ª fila ≤360 |
+| Footer | Links en grilla 2×3 y legales 2×2 a ≤360 (antes 2+1+1+2); reserva de 80px a la derecha para el FAB en ≥768 y 56px abajo en mobile |
+| Marquee | Máscara de degradado en ambos bordes + fondo opaco del botón de pausa |
+| Slider dots | Mismo tamaño (8px) para activo e inactivos; el activo se marca con color + halo (espaciado parejo) |
+| Toolbar catálogo | Fila única recién en ≥1024; entre 768 y 1023 filtros arriba y búsqueda+orden abajo |
+| Stepper del pedido | Línea de 16.6667% a 83.3333%: conecta los centros de los pasos 1–3 sin sobresalir |
+| Cookies mobile | Layout apilado con acciones en fila; el FAB se oculta mientras el banner está visible |
+| Títulos | `.page-title` fluido 28→64 entre 769 y 1200; medida de los H1 de familia/inspiración/nota 720→960px |
+| Ritmo vertical | `--spacing-stack-lg` clamp(48px, 10vw, 80px); `--spacing-stack-md` clamp(24px, 5vw, 40px) |
+
+Verificación: sin overflow horizontal en 320/360/390/480/640/768/820/1024/1200/1280/1440; axe-core 12/12 escaneos limpios; 250 unit tests; lint 0 errores; build 200 páginas; E2E chromium 74 passed + 1 skip; CLS 0. Galería de comparación fuera del repo: `visual-review-v2/`.
+

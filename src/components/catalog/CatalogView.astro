@@ -272,12 +272,11 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
     max-width: 100%;
   }
 
-  @media (min-width: 768px) {
-    /* Desktop: una sola fila con jerarquía clara — chips de género a la
+  @media (min-width: 1024px) {
+    /* Desktop: una sola fila con jerarquía clara - chips de género a la
        izquierda (pueden scrollear si el ancho aprieta) y el grupo
-       buscador+orden a la derecha. La grilla de 3 columnas con el centro
-       "equilibrado" dejaba un vacío enorme a la izquierda y un buscador de
-       ~220 px que no mostraba el placeholder. */
+       buscador+orden a la derecha. Entre 768 y 1023 la fila no entra sin
+       pisar chips: se apila como en mobile. */
     .toolbar-content {
       flex-direction: row;
       justify-content: space-between;
@@ -314,11 +313,11 @@ const initialFilter: GenderFilter = urlFilter === 'masculino' || urlFilter === '
     display: flex;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .toolbar-search {
       /* Grupo buscador+orden a la derecha: 480 = ~360 de input (placeholder
          completo con aire) + select de orden + gap. Cede solo si el ancho
-         aprieta (768–900). */
+         aprieta. */
       width: auto;
       flex: 0 1 480px;
       max-width: 480px;

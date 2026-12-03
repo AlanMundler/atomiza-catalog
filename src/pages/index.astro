@@ -597,6 +597,22 @@ const faqs = [
     border-top: var(--border-width) solid var(--color-outline-variant);
     border-bottom: var(--border-width) solid var(--color-outline-variant);
     padding: 12px 0;
+    /* La tira se corta en seco en los bordes y pasa por debajo del botón
+       de pausa: un fade en ambos extremos la hace leer como intencional. */
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 14px,
+      #000 calc(100% - 60px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 14px,
+      #000 calc(100% - 60px),
+      transparent 100%
+    );
   }
 
   .marquee-toggle {
@@ -611,7 +627,7 @@ const faqs = [
     align-items: center;
     justify-content: center;
     color: var(--color-on-surface-variant);
-    background-color: color-mix(in srgb, var(--color-background) 88%, transparent);
+    background-color: var(--color-background);
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: 999px;
     cursor: pointer;

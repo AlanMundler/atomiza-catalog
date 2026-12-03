@@ -72,8 +72,9 @@
   --spacing-container-max: 1200px;
   --spacing-gutter: 32px;
   --spacing-margin-mobile: 24px;
-  --spacing-stack-lg: 80px;
-  --spacing-stack-md: 40px;
+  /* Ritmo vertical fluido: 48px en 320-390, 80px recién en desktop. */
+  --spacing-stack-lg: clamp(48px, 10vw, 80px);
+  --spacing-stack-md: clamp(24px, 5vw, 40px);
   --spacing-stack-sm: 20px;
 
   --border-width: 1px;
@@ -362,6 +363,14 @@ ol {
   }
 }
 
+@media (min-width: 769px) {
+  /* De 769 a 1200 el título escala con el viewport (28 → 64) en vez de
+     saltar de 28 a 64 al cruzar el breakpoint de tablet. */
+  .page-title {
+    font-size: clamp(28px, 8.33vw - 36px, 64px);
+  }
+}
+
 /* ==========================================================================
    Anti-solape del FAB de WhatsApp (auditoría v2 N3). El FAB es global y
    vive en la esquina inferior derecha: cualquier CTA prioritario
@@ -374,6 +383,7 @@ ol {
      (z 90 vs 999/1100): es un toque muerto, se retira.
    ========================================================================== */
 .whatsapp-fab.fab-yield,
+body:has(.cookie-banner:not([hidden])) .whatsapp-fab,
 body:has(.drawer--open) .whatsapp-fab,
 body:has(dialog[open]) .whatsapp-fab {
   opacity: 0;
@@ -499,9 +509,9 @@ body:has(dialog[open]) .whatsapp-fab {
   }
 
   .slider-dot.active::before {
-    left: 0;
-    width: 24px;
     background-color: var(--color-primary);
+    /* Mismo tamaño que el resto (espaciado simétrico) + halo de estado. */
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent);
   }
 
   .slider-dot:hover::before {

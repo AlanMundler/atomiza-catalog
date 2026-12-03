@@ -214,5 +214,46 @@ const currentYear = new Date().getFullYear();
       flex-direction: row;
       justify-content: space-between;
     }
+
+    /* El FAB de WhatsApp vive abajo a la derecha (56px + 24px): la fila
+       legal reserva su franja para que "Privacidad" no quede debajo. */
+    .footer-legal {
+      padding-right: 80px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Misma reserva, vertical: el FAB no debe tapar la última fila. */
+    .site-footer {
+      padding-bottom: calc(18px + 56px + env(safe-area-inset-bottom));
+    }
+
+    /* 6 links en 3 filas de 2: el wrap libre dejaba 2+1+1+2. */
+    .footer-nav {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: center;
+      align-items: center;
+      column-gap: 28px;
+      row-gap: 0;
+    }
+
+    .footer-nav-link {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 360px) {
+    /* 4 legales en 2×2 (a 320 no entran en una fila). */
+    .footer-legal {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: center;
+      column-gap: 28px;
+    }
+
+    .footer-legal-link {
+      justify-content: center;
+    }
   }
 </style>

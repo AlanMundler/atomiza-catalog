@@ -160,7 +160,9 @@ const whatsappHref = buildWhatsAppLink(
   /* Tipografía y escala mobile: clase global `.page-title` (global.css). */
   .insp-title {
     margin: 0 auto var(--spacing-stack-sm);
-    max-width: 720px;
+    /* El ancho de la medida acompaña al título en desktop: con 64px y
+       720px el H1 más largo caía en 6 líneas. */
+    max-width: min(100%, 960px);
   }
 
   .insp-subtitle {
