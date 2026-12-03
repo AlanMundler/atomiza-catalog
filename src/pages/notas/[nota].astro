@@ -25,9 +25,9 @@ const pageDescription = `Decants de 5ml con nota de ${nota.name.toLowerCase()}: 
 <Layout title={pageTitle} description={pageDescription}>
   <section class="notahero" aria-labelledby="nota-title">
     <div class="container">
-      <p class="nota-breadcrumb">
-        <a href={`${BASE}notas/`}>Notas</a> › {nota.name}
-      </p>
+      <nav class="nota-breadcrumb" aria-label="Migas de pan">
+        <a href={`${BASE}notas/`}>Notas</a> <span aria-hidden="true">›</span> <span aria-current="page">{nota.name}</span>
+      </nav>
       <img
         class="nota-hero-img"
         src={assetUrl(nota.image)}

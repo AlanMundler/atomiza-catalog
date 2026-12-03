@@ -10,7 +10,6 @@ import { formatPrice } from '@/utils/formatters';
 import {
   HUB_CASA_ALL,
   buildHubCountText,
-  buildHubCountTextWithCasa,
   casasDeInspiraciones,
   casasPrincipales,
   hubCasaSlug,
@@ -647,7 +646,13 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
     min-height: 44px;
     white-space: nowrap;
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .casa-chip:hover {
@@ -667,7 +672,7 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
   }
 
   .casa-chip-n {
-    font-size: 10px;
+    font-size: 11px;
     opacity: 0.7;
   }
 
@@ -801,10 +806,10 @@ const pageDescription = `Buscá un perfume por el aroma famoso que te gusta: dec
 
   .hub-bottle-tag {
     font-family: var(--font-family);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: var(--font-label-sm-weight);
     line-height: 1;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     /* Negro del sistema sobre el blanco del área de imagen: los dos labels
        legibles (antes: gris al 0.7 y dorado, ambos invisibles sobre la foto). */

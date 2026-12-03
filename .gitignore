@@ -42,3 +42,7 @@ coverage/
 
 # capturas de auditoría (scratch)
 mockups/
+
+# impeccable (skill instalada con `npx impeccable install`; se regenera)
+.opencode/skills/impeccable/
+.opencode/commands/impeccable.md

@@ -89,8 +89,11 @@ const { position = 'right', id, class: className = '' } = Astro.props;
           drawer.setAttribute('aria-hidden', 'false');
           backdrop.style.opacity = '1';
           document.body.style.overflow = 'hidden';
-          const first = getFocusable(drawer)[0];
-          (first || drawer).focus();
+          // Foco al cierre (seguro y predecible). En el carrito, el primer
+          // focusable del header es "Vaciar pedido": un Enter reflejo no debe
+          // abrir el diálogo destructivo.
+          const closeControl = drawer.querySelector<HTMLElement>('[data-drawer-close]');
+          (closeControl || getFocusable(drawer)[0] || drawer).focus();
         };
 
         const closeDrawer = () => {
@@ -242,7 +245,13 @@ const { position = 'right', id, class: className = '' } = Astro.props;
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .drawer-close:hover {

@@ -21,9 +21,9 @@ const pageDescription = `Decants de 5ml de perfumes árabes de la familia olfati
 <Layout title={pageTitle} description={pageDescription}>
   <section class="fam-hero" aria-labelledby="fam-title">
     <div class="container">
-      <p class="fam-breadcrumb">
-        <a href={`${BASE}decants/`}>Aromas</a> › {familia.name}
-      </p>
+      <nav class="fam-breadcrumb" aria-label="Migas de pan">
+        <a href={`${BASE}decants/`}>Aromas</a> <span aria-hidden="true">›</span> <span aria-current="page">{familia.name}</span>
+      </nav>
       <h1 id="fam-title" class="page-title fam-title">Perfumes árabes de {familia.name} en decant</h1>
       <p class="fam-subtitle">
         {familia.items.length} {familia.items.length === 1 ? 'fragancia' : 'fragancias'} de esta familia,

@@ -43,6 +43,26 @@ export function initSliders(scope: ParentNode = document): void {
     if (!(root instanceof HTMLElement)) return;
     const track = root.querySelector('[data-slider-track]');
     if (!(track instanceof HTMLElement)) return;
+
+    // Región scrolleable operable por teclado: solo es tab stop cuando el
+    // track realmente desborda (en desktop la grid no scrollea).
+    const syncTrackFocus = () => {
+      if (track.scrollWidth > track.clientWidth + 4) {
+        if (!track.hasAttribute('tabindex')) track.setAttribute('tabindex', '0');
+      } else {
+        track.removeAttribute('tabindex');
+      }
+    };
+    syncTrackFocus();
+    const onResize = () => {
+      if (!track.isConnected) {
+        window.removeEventListener('resize', onResize);
+        return;
+      }
+      syncTrackFocus();
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
     const slides = Array.from(track.children).filter(
       (el): el is HTMLElement => el instanceof HTMLElement
     );
@@ -108,8 +128,11 @@ export function initSliders(scope: ParentNode = document): void {
 
     // Autoplay cada 3s, fluido (scroll suave). Se pausa mientras el usuario
     // interactúa o la pestaña está oculta; no corre con movimiento reducido.
+    // En táctil no hay hover con el que pausar: se prefiere no auto-avanzar
+    // (WCAG 2.2.2) y dejar los controles como vía principal.
     // Si el slider sale del DOM (navegación SPA), el intervalo se limpia solo.
-    if (!reduceMotion) {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!reduceMotion && canHover) {
       const AUTOPLAY_MS = 3000;
       const RESUME_MS = 6000;
       let timer = 0;

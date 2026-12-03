@@ -67,9 +67,9 @@ const whatsappHref = buildWhatsAppLink(
   {perfume ? (
     <section class="insp-hero" aria-labelledby="insp-title">
       <div class="container">
-        <p class="insp-breadcrumb">
-          <a href={`${BASE}decants/`}>Decants por aroma</a> › {insp.original}
-        </p>
+        <nav class="insp-breadcrumb" aria-label="Migas de pan">
+          <a href={`${BASE}decants/`}>Decants por aroma</a> <span aria-hidden="true">›</span> <span aria-current="page">{insp.original}</span>
+        </nav>
         <h1 id="insp-title" class="page-title insp-title">Perfume que huele a {insp.original} en {site.addressLocality}</h1>
         <p class="insp-subtitle">
           {insp.perfumeName} de {insp.perfumeBrand} es una fragancia árabe inspirada en el ADN de

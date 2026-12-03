@@ -535,7 +535,13 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: var(--border-radius);
     padding: 12px 16px;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .form-input::placeholder {
@@ -603,7 +609,13 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     background-color: var(--color-surface-container-high);
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: var(--border-radius);
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
     user-select: none;
   }
 
@@ -751,7 +763,7 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
   .order-modal-actions-secondary .order-modal-btn--alt {
     width: auto;
     min-width: 0;
-    min-height: 38px;
+    min-height: 44px;
     height: auto;
     padding: 6px 14px;
     gap: 6px;
@@ -840,7 +852,13 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     background-color: var(--color-surface-container-high);
     border: var(--border-width) solid var(--color-outline-variant);
     color: var(--color-on-surface-variant);
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .stepper-label {
@@ -879,10 +897,10 @@ import { DEFAULT_DELIVERY, DEFAULT_PAYMENT } from '@/utils/formatters';
     .stepper-circle {
       width: 28px;
       height: 28px;
-      font-size: 10px;
+      font-size: 11px;
     }
     .stepper-label {
-      font-size: 10px;
+      font-size: 11px;
     }
   }
 

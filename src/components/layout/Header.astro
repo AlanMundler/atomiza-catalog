@@ -6,6 +6,7 @@ import { assetUrl, site } from '@/site.config';
 
 const cartCount = getCartItemCount();
 const BASE = site.basePath;
+const currentPath = Astro.url.pathname;
 ---
 
 <header class="header" role="banner">
@@ -35,8 +36,16 @@ const BASE = site.basePath;
         <img src={assetUrl('images/icons/tiktok.svg')} width="32" height="32" alt="" aria-hidden="true" />
       </a>
       <nav class="header-nav" aria-label="Navegación principal">
-        <a href={`${BASE}catalogo/decants/`} class="header-catalogo-btn">Catálogo</a>
-        <a href={`${BASE}quiz/`} class="header-quiz-btn">Descubrí tu perfume</a>
+        <a
+          href={`${BASE}catalogo/decants/`}
+          class="header-catalogo-btn"
+          aria-current={currentPath.startsWith(`${BASE}catalogo/`) ? 'page' : undefined}
+        >Catálogo</a>
+        <a
+          href={`${BASE}quiz/`}
+          class="header-quiz-btn"
+          aria-current={currentPath === `${BASE}quiz/` ? 'page' : undefined}
+        >Descubrí tu perfume</a>
       </nav>
 
       <button 
@@ -76,11 +85,11 @@ const BASE = site.basePath;
 >
   <h2 slot="header" class="mobile-drawer-title">Menú</h2>
   <nav class="mobile-nav" role="navigation" aria-label="Menú móvil">
-    <a href={BASE} class="mobile-nav-link">Inicio</a>
-    <a href={`${BASE}catalogo/decants/`} class="mobile-nav-link">Catálogo</a>
-    <a href={`${BASE}tridentes/`} class="mobile-nav-link">Elegí tu tridente</a>
-    <a href={`${BASE}layering/`} class="mobile-nav-link">Layering</a>
-    <a href={`${BASE}quiz/`} class="mobile-nav-link">Descubrí tu perfume</a>
+    <a href={BASE} class="mobile-nav-link" aria-current={currentPath === BASE ? 'page' : undefined}>Inicio</a>
+    <a href={`${BASE}catalogo/decants/`} class="mobile-nav-link" aria-current={currentPath.startsWith(`${BASE}catalogo/`) ? 'page' : undefined}>Catálogo</a>
+    <a href={`${BASE}tridentes/`} class="mobile-nav-link" aria-current={currentPath === `${BASE}tridentes/` ? 'page' : undefined}>Elegí tu tridente</a>
+    <a href={`${BASE}layering/`} class="mobile-nav-link" aria-current={currentPath === `${BASE}layering/` ? 'page' : undefined}>Layering</a>
+    <a href={`${BASE}quiz/`} class="mobile-nav-link" aria-current={currentPath === `${BASE}quiz/` ? 'page' : undefined}>Descubrí tu perfume</a>
   </nav>
   <div class="mobile-cart-summary">
     <h3 class="mobile-cart-title">Carrito</h3>
@@ -214,9 +223,15 @@ const BASE = site.basePath;
     right: 0;
     z-index: 100;
     background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
     border-bottom: var(--border-width) solid var(--color-outline-variant);
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .header--scrolled {
@@ -238,6 +253,8 @@ const BASE = site.basePath;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
+    min-height: 44px;
     gap: 2px;
     line-height: 1;
   }
@@ -254,9 +271,9 @@ const BASE = site.basePath;
 
   .logo-lema {
     font-family: var(--font-family);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 300;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--color-on-surface-variant);
     white-space: nowrap;
@@ -270,8 +287,8 @@ const BASE = site.basePath;
     }
 
     .logo-lema {
-      font-size: 9px;
-      letter-spacing: 0.18em;
+      font-size: 11px;
+      letter-spacing: 0.14em;
     }
   }
 
@@ -310,7 +327,13 @@ const BASE = site.basePath;
     border-radius: var(--border-radius);
     cursor: pointer;
     text-decoration: none;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .header-social-btn:hover {
@@ -347,10 +370,16 @@ const BASE = site.basePath;
     border: var(--border-width) solid var(--color-primary);
     border-radius: var(--border-radius);
     padding: 8px 16px;
-    height: 40px;
+    height: 44px;
     white-space: nowrap;
     text-decoration: none;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   @media (max-width: 640px) {
@@ -383,10 +412,16 @@ const BASE = site.basePath;
     border: none;
     border-radius: var(--border-radius);
     padding: 8px 12px;
-    height: 40px;
+    height: 44px;
     white-space: nowrap;
     text-decoration: none;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   @media (max-width: 900px) {
@@ -416,7 +451,13 @@ const BASE = site.basePath;
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .header-cart-btn:hover {
@@ -430,6 +471,10 @@ const BASE = site.basePath;
   }
 
   @media (max-width: 640px) {
+    .header {
+      backdrop-filter: blur(8px);
+    }
+
     .header-cart-btn,
     .header-menu-btn {
       width: 44px;
@@ -451,7 +496,7 @@ const BASE = site.basePath;
     align-items: center;
     justify-content: center;
     font-family: var(--font-family);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
     color: var(--color-on-primary);
     background-color: var(--color-primary);
@@ -470,7 +515,13 @@ const BASE = site.basePath;
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .header-menu-btn:hover {

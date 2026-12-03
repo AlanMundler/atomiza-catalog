@@ -55,11 +55,15 @@ import Modal from '@/components/ui/Modal.astro';
     if (!content) return;
 
     const cart = getCart();
+    const clearBtn = document.querySelector<HTMLButtonElement>('[data-clear-cart]');
 
     if (cart.items.length === 0) {
       content.innerHTML = cartEmptyHtml();
+      // "Vaciar pedido" no tiene sentido sin items: fuera del tab order.
+      if (clearBtn) clearBtn.hidden = true;
       return;
     }
+    if (clearBtn) clearBtn.hidden = false;
 
     // Solo se descarga el catálogo cuando hay items (evita el fetch en cada
     // página para visitantes con el carrito vacío).
@@ -255,6 +259,10 @@ import Modal from '@/components/ui/Modal.astro';
     cursor: pointer;
     padding: 8px;
     transition: color var(--transition-duration) var(--transition-easing);
+  }
+
+  .cart-clear[hidden] {
+    display: none;
   }
 
   .cart-clear:hover {
@@ -520,8 +528,8 @@ import Modal from '@/components/ui/Modal.astro';
   }
 
   .quantity-btn {
-    width: 30px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -530,7 +538,13 @@ import Modal from '@/components/ui/Modal.astro';
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .quantity-btn:hover:not(:disabled) {
@@ -571,8 +585,8 @@ import Modal from '@/components/ui/Modal.astro';
   }
 
   .cart-item-remove {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -582,7 +596,13 @@ import Modal from '@/components/ui/Modal.astro';
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .cart-item-remove:hover {
@@ -668,7 +688,7 @@ import Modal from '@/components/ui/Modal.astro';
 
   .order-summary-note {
     font-family: var(--font-family);
-    font-size: 10px;
+    font-size: 11px;
     color: var(--color-on-surface-variant);
     margin: 4px 0 8px;
     text-align: center;
@@ -691,7 +711,13 @@ import Modal from '@/components/ui/Modal.astro';
     border: var(--border-width) solid var(--color-primary);
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .order-summary-btn:hover {

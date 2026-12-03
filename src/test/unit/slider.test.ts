@@ -27,7 +27,7 @@ describe('initSliders', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     window.HTMLElement.prototype.scrollTo = vi.fn() as unknown as typeof window.HTMLElement.prototype.scrollTo;
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({ matches: /hover/.test(query) })) as unknown as typeof window.matchMedia;
   });
 
   afterEach(() => {

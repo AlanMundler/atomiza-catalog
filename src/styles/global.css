@@ -68,9 +68,6 @@
   --font-label-sm-tracking: 0.1em;
 
   --font-headline-lg-mobile-size: 28px;
-  --font-headline-lg-mobile-weight: 300;
-  --font-headline-lg-mobile-line-height: 1.2;
-  --font-headline-lg-mobile-tracking: 0.1em;
 
   --spacing-container-max: 1200px;
   --spacing-gutter: 32px;
@@ -387,10 +384,13 @@ body:has(dialog[open]) .whatsapp-fab {
 
 .skip-link {
   position: absolute;
-  top: -40px;
+  top: -80px;
   left: 16px;
   z-index: 2000;
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
   background-color: var(--color-primary);
   color: var(--color-on-primary);
   font-family: var(--font-family);
@@ -449,7 +449,13 @@ body:has(dialog[open]) .whatsapp-fab {
     border: var(--border-width) solid var(--color-outline-variant);
     border-radius: 50%;
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
+    transition:
+      background-color var(--transition-duration) var(--transition-easing),
+      border-color var(--transition-duration) var(--transition-easing),
+      color var(--transition-duration) var(--transition-easing),
+      opacity var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing);
   }
 
   .slider-btn:hover {
@@ -469,22 +475,36 @@ body:has(dialog[open]) .whatsapp-fab {
   }
 
   .slider-dot {
-    width: 8px;
-    height: 8px;
+    /* Punto visual de 8px dentro de un área de impacto de 24×24
+       (WCAG 2.5.8 Target Size). */
+    position: relative;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: none;
-    border-radius: 999px;
-    background-color: var(--color-outline-variant);
+    background: none;
     cursor: pointer;
-    transition: all var(--transition-duration) var(--transition-easing);
   }
 
-  .slider-dot.active {
+  .slider-dot::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--color-outline-variant);
+    transition: background-color var(--transition-duration) var(--transition-easing);
+  }
+
+  .slider-dot.active::before {
+    left: 0;
     width: 24px;
     background-color: var(--color-primary);
   }
 
-  .slider-dot:hover {
+  .slider-dot:hover::before {
     background-color: var(--color-primary-container);
   }
 
@@ -508,6 +528,13 @@ body:has(dialog[open]) .whatsapp-fab {
     flex: 0 0 100%;
     scroll-snap-align: center;
   }
+
+  /* Los tracks son regiones scrolleables: al enfocarse muestran el mismo
+     anillo de foco que el resto del sistema. */
+  .carousel-track:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 /* ==========================================================================
    Card de producto — markup en components/catalog/ProductCard.astro
@@ -515,7 +542,7 @@ body:has(dialog[open]) .whatsapp-fab {
    así el CSS viaja en este único asset cacheado en lugar de inlinearse
    repetido en cada página.
    ========================================================================== */
-.product-card {
+  .product-card {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -525,7 +552,14 @@ body:has(dialog[open]) .whatsapp-fab {
     border: var(--border-width) solid var(--color-on-surface);
     border-radius: var(--border-radius);
     overflow: hidden;
-    transition: all var(--transition-duration) var(--transition-easing);
+    /* Los listados renderizan 80+ cards: el navegador puede saltear el
+       layout/paint de las que están fuera de pantalla sin cambiar el DOM. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 460px;
+    transition:
+      border-color var(--transition-duration) var(--transition-easing),
+      box-shadow var(--transition-duration) var(--transition-easing),
+      transform var(--transition-duration) var(--transition-easing);
   }
 
   .product-card:hover {

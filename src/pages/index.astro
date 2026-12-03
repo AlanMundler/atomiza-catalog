@@ -102,21 +102,39 @@ const faqs = [
     </div>
   </section>
 
-  <div class="brand-marquee" aria-hidden="true">
-    <div class="brand-marquee-track">
-      {[0, 1].map(() => (
-        <div class="brand-marquee-half">
-          <span class="brand-marquee-brand">Maison Alhambra</span><span class="brand-marquee-dot">·</span>
-          <span>Decants de 5ml</span><span class="brand-marquee-dot">·</span>
-          <span class="brand-marquee-brand">Lattafa Perfumes</span><span class="brand-marquee-dot">·</span>
-          <span>100% originales</span><span class="brand-marquee-dot">·</span>
-          <span class="brand-marquee-brand">Rasasi</span><span class="brand-marquee-dot">·</span>
-          <span>Córdoba Capital</span><span class="brand-marquee-dot">·</span>
-          <span class="brand-marquee-brand">Rave</span><span class="brand-marquee-dot">·</span>
-          <span>Probalos antes del frasco</span><span class="brand-marquee-dot">·</span>
-        </div>
-      ))}
+  <div class="brand-marquee-wrap">
+    <div class="brand-marquee" aria-hidden="true">
+      <div class="brand-marquee-track">
+        {[0, 1].map(() => (
+          <div class="brand-marquee-half">
+            <span class="brand-marquee-brand">Maison Alhambra</span><span class="brand-marquee-dot">·</span>
+            <span>Decants de 5ml</span><span class="brand-marquee-dot">·</span>
+            <span class="brand-marquee-brand">Lattafa Perfumes</span><span class="brand-marquee-dot">·</span>
+            <span>100% originales</span><span class="brand-marquee-dot">·</span>
+            <span class="brand-marquee-brand">Rasasi</span><span class="brand-marquee-dot">·</span>
+            <span>Córdoba Capital</span><span class="brand-marquee-dot">·</span>
+            <span class="brand-marquee-brand">Rave</span><span class="brand-marquee-dot">·</span>
+            <span>Probalos antes del frasco</span><span class="brand-marquee-dot">·</span>
+          </div>
+        ))}
+      </div>
     </div>
+    {/* 2.2.2: la tira se mueve sola; el control da pausa real por teclado. */}
+    <button
+      type="button"
+      class="marquee-toggle"
+      data-marquee-toggle
+      aria-pressed="false"
+      aria-label="Pausar animación de marcas"
+    >
+      <svg class="marquee-toggle-pause" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <rect x="2" y="1" width="3.5" height="12"></rect>
+        <rect x="8.5" y="1" width="3.5" height="12"></rect>
+      </svg>
+      <svg class="marquee-toggle-play" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <path d="M3 1.5 12.5 7 3 12.5z"></path>
+      </svg>
+    </button>
   </div>
 
   <TridenteModal />
@@ -158,7 +176,7 @@ const faqs = [
     <div class="container">
       <h2 id="value-prop-title" class="section-title">Por qué elegir {site.name}</h2>
       <div data-slider>
-      <div class="value-prop-grid carousel-track" data-slider-track>
+      <div class="value-prop-grid carousel-track" data-slider-track role="group" aria-label="Beneficios de comprar en Atomiza">
         <article class="value-prop-card carousel-slide">
           <div class="value-prop-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -207,7 +225,7 @@ const faqs = [
       <h2 id="social-proof-title" class="section-title">Lo que dicen nuestros clientes</h2>
       {hasResenas && (
       <div data-slider>
-      <div class="reviews-grid carousel-track" data-slider-track>
+      <div class="reviews-grid carousel-track" data-slider-track role="group" aria-label="Reseñas de clientes">
         {resenas.map((r) => (
           <article class="review-card carousel-slide">
             <div class="review-stars" aria-label={`${r.rating} de 5 estrellas`} role="img">
@@ -253,7 +271,7 @@ const faqs = [
     <div class="container">
       <h2 id="how-to-buy-title" class="section-title">Cómo comprar</h2>
       <div data-slider>
-      <div class="how-grid carousel-track" data-slider-track>
+      <div class="how-grid carousel-track" data-slider-track role="group" aria-label="Pasos para comprar">
         <article class="step carousel-slide">
           <div class="step-number">01</div>
           <div class="step-content">
@@ -309,6 +327,23 @@ const faqs = [
     // Sliders por click (reseñas, propuesta, pasos): una tarjeta centrada
     // por vez en mobile. La guarda interna evita duplicar listeners.
     onPageLoad('sliders', () => initSliders());
+
+    // Pausa accesible del marquee de marcas (WCAG 2.2.2).
+    onPageLoad('marquee-toggle', () => {
+      const wrap = document.querySelector('.brand-marquee-wrap');
+      const toggle = wrap?.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+      if (!wrap || !toggle) return;
+      bindOnce(toggle, (el) => {
+        el.addEventListener('click', () => {
+          const paused = wrap.classList.toggle('marquee-paused');
+          el.setAttribute('aria-pressed', String(paused));
+          el.setAttribute(
+            'aria-label',
+            paused ? 'Reanudar animación de marcas' : 'Pausar animación de marcas'
+          );
+        });
+      });
+    });
 
     // Sorteo de la home: mueve los nodos del pool SSR (4 visibles + 8 ocultos)
     // para que cada visita muestre 4 distintos, sin fetch ni HTML duplicado
@@ -553,11 +588,68 @@ const faqs = [
   /* Tira de marcas bajo el hero: movimiento continuo, decorativa
      (aria-hidden), se pausa al pasar el mouse y se apaga con
      reduced-motion. Las dos mitades idénticas permiten el loop. */
+  .brand-marquee-wrap {
+    position: relative;
+  }
+
   .brand-marquee {
     overflow: clip;
     border-top: var(--border-width) solid var(--color-outline-variant);
     border-bottom: var(--border-width) solid var(--color-outline-variant);
     padding: 12px 0;
+  }
+
+  .marquee-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-on-surface-variant);
+    background-color: color-mix(in srgb, var(--color-background) 88%, transparent);
+    border: var(--border-width) solid var(--color-outline-variant);
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0.75;
+  }
+
+  .marquee-toggle:hover {
+    opacity: 1;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .marquee-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    opacity: 1;
+  }
+
+  .marquee-toggle-play {
+    display: none;
+  }
+
+  .brand-marquee-wrap.marquee-paused .marquee-toggle-play {
+    display: block;
+  }
+
+  .brand-marquee-wrap.marquee-paused .marquee-toggle-pause {
+    display: none;
+  }
+
+  .brand-marquee-wrap.marquee-paused .brand-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-toggle {
+      display: none;
+    }
   }
 
   .brand-marquee-track {
@@ -888,7 +980,9 @@ const faqs = [
   }
 
   .home-perfumes-cta {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-top: var(--spacing-stack-md);
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
