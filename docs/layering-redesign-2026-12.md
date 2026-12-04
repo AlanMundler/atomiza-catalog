@@ -1,50 +1,58 @@
-# Layering — rediseño UX/UI mobile-first (diciembre 2026)
+# Layering: rediseño de la página (diciembre 2026)
 
-Objetivo: que `/layering/` se entienda en segundos, sea cómoda de usar en celular y no tenga exceso de información. Se conserva la identidad (Montserrat, paleta, radios rectos, bordes finos) y toda la información: lo que no está visible vive en disclosures.
+La página tenía 10 secciones y mucho texto antes de llegar a la herramienta. La idea fue que se entienda rápido, que se pueda usar con una mano en el celular y que no haya que leer todo para armar un par.
 
-## Antes / después
+## Cómo quedó
 
-| | Antes | Después |
+| | Antes | Ahora |
 |---|---|---|
-| Secciones visibles | 10 numeradas (01–09 + CTA) | 7 sin numeración |
-| Alto en 390 px | 15.982 px | **6.530 px (−59 %)** |
-| HTML | 143 KB | 115 KB (−20 %) |
-| Hero | Combo estrella + kicker + trust + nav sticky de 7 anchors | Título + 1 línea + 2 CTAs + 3 roles |
-| Combinador | Búsqueda + 2 selects + resultado + ratio + copiar link + fichas | 2 selects + resultado + 1 CTA con total |
-| Pares curados | 3 grupos de filtros + orden + 6 cards largas | 3 cards compactas + “ver los 19 restantes” |
+| Secciones visibles | 10, numeradas | 7, sin números |
+| Alto en un celular de 390 px | 15.982 px | 6.453 px (59 % menos) |
+| HTML de la página | 143 KB | 115 KB |
+| Hero | combo estrella, kicker, sellos y una barra con 7 links | título, una línea, dos botones y los 3 roles |
+| Combinador | búsqueda, 2 selects, proporción, copiar link y fichas | 2 selects, cómo se llevan y un botón con el total |
+| Pares que ya probamos | 3 grupos de filtros, orden y 6 tarjetas largas | 3 tarjetas cortas y un botón para ver el resto |
 | Pasos | 5 | 3 |
-| Qué evitar | 4 items con barra roja lateral | 3 items con borde completo |
-| Matriz / seguridad / clima | 3 secciones completas | 4 disclosures en “Para profundizar” |
-| FAQ visible | 7 | 4 (las 7 siguen en JSON-LD) |
+| Errores | 4 | 3 |
+| Matriz, piel y clima | 3 secciones enteras | 4 bloques que se abren con un toque |
+| Preguntas visibles | 7 | 4 (las 7 quedan en el JSON-LD) |
 
-## Decisiones
+## Por qué
 
-- **La herramienta primero.** El combinador arranca inmediatamente después del hero; el contenido editorial ya no bloquea el uso.
-- **Una acción principal por bloque.** En el combinador, un único CTA (“Agregar los dos · total”); se quitaron copiar link y fichas duplicadas. En el CTA final, dos acciones.
-- **Progressive disclosure.** “Qué es”, matriz de familias, piel/ropa y clima pasan a `<details>`. El texto sigue en el HTML para SEO y se abre en un toque.
-- **Menos decisiones en la galería.** Se fueron los filtros por estación/momento/familia y el orden: la lista ya está curada. 3 cards visibles + “ver los 19 restantes”.
-- **Mobile real.** Controles de 44 px, selects nativos, CTA full width, sin overflow en 320–1280; el FAB de WhatsApp cede cuando un select o CTA de la herramienta cae en su esquina.
-- **El estado sigue en la URL** (`?a=&b=`), el par se agrega al carrito y el resultado inicial funciona sin JS.
+- La herramienta va primero. El combinador aparece apenas bajás un poco, sin pasar por la explicación larga.
+- Una acción principal por bloque. En el combinador hay un solo botón para agregar los dos decants. Antes también estaban copiar link y las fichas, que repetían lo que ya se veía.
+- Lo largo queda guardado. La explicación, la matriz, el cuidado de la piel y el clima están en “Si querés saber más”. El texto sigue en la página para Google y se abre en un toque.
+- Menos filtros. La lista de pares ya está elegida; con 3 tarjetas a la vista y un botón para ver el resto alcanza. Antes había que elegir estación, momento y familia.
+- En el celular: controles grandes, selects nativos, botones de ancho completo y nada que se salga de la pantalla. El botón de WhatsApp se corre cuando tapa un control o el resultado.
 
-## Verificación
+## Lo que no cambió
 
-- `npm run lint`: 0 errores, 0 warnings (5 hints preexistentes).
-- `npm test`: 250/250.
-- `npm run build`: 200 páginas.
-- E2E `layering.spec.ts`: 9/9 (tests actualizados a la nueva UX).
-- E2E chromium completo: 73 passed + 1 skip + 1 flaky de catálogo que pasa aislado.
-- axe-core: 0 violaciones en 390 y 1280.
-- Detector Impeccable: solo `overused-font` (Montserrat, decisión de marca); sin texto chico ni overflow.
+- La identidad: Montserrat, la paleta, los bordes rectos.
+- Todo el contenido. Lo que no se ve está en los bloques que se abren.
+- La lógica de afinidad, el stock real y los precios que salen del catálogo.
+- La URL con el par (`?a=&b=`), el carrito y el resultado inicial sin JavaScript.
+
+## Cómo se comprobó
+
+- Lint: 0 errores y 0 avisos.
+- 250 pruebas unitarias.
+- Build de 200 páginas.
+- 9 de 9 pruebas de layering.
+- 74 pruebas de navegador en Chromium, 1 salteada.
+- axe: 0 problemas en 390 y 1280.
+- El detector de Impeccable solo marcó la fuente Montserrat (es la de la marca).
 - Sin scroll horizontal en 320, 390, 768 y 1280.
 
 ## Archivos
 
-- `src/pages/layering/index.astro` — estructura, copy y CSS de la página.
-- `src/test/e2e/layering.spec.ts` — tests alineados a la nueva UX.
+- `src/pages/layering/index.astro`: estructura, textos y estilos.
+- `src/test/e2e/layering.spec.ts`: pruebas actualizadas.
+- `src/utils/layering.ts`: textos del resultado del combinador.
+- `src/data/layering.ts`: textos de los 22 pares.
 
-## Trade-offs
+## Lo que se dejó afuera
 
-- Se removió la búsqueda del combinador: con selects nativos agrupados por rol y 20 pares curados, el beneficio no compensaba el tercer control.
-- Se removió el combo estrella del hero: el combinador ya muestra un par con imágenes y precio al primer scroll.
-- La proporción se movió al paso de aplicación (la dosis total no supera la de un perfume solo), para no repetirla en cada card.
-- La FAQ visible baja a 4; las respuestas restantes siguen en el JSON-LD y en “Para profundizar”.
+- La búsqueda del combinador. Con los selects agrupados por rol y 20 pares elegidos, no hacía falta un tercer control.
+- El combo estrella del hero. El combinador ya muestra un par con fotos y precio apenas bajás.
+- La proporción en cada tarjeta. La dosis quedó en el paso 2, para no repetirla en todos lados.
+- Las otras 3 preguntas de la FAQ. Siguen en el JSON-LD y en “Si querés saber más”.

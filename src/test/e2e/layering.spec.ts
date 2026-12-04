@@ -27,7 +27,7 @@ test.describe('Layering: guía + combinador', () => {
 
     // El resultado del combinador viene servido (funciona sin JS): veredicto
     // del par estrella.
-    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Combinación fuerte');
+    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Se llevan muy bien');
 
     // Las combos curadas (crecen con la investigación): todas con dos botellas.
     const allCombos = page.locator('.ly-combo');
@@ -44,8 +44,8 @@ test.describe('Layering: guía + combinador', () => {
     // Odyssey Mega Man y Yeah! son los dos dupes de Y EDP: no es layering.
     await page.selectOption('#ly-a', 'odyssey-mega-man');
     await page.selectOption('#ly-b', 'yeah');
-    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Combiná con cuidado');
-    await expect(page.locator('#ly-result .ly-reason')).toContainText(/mismo perfume original|duplica el aroma/i);
+    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Mejor con cuidado');
+    await expect(page.locator('#ly-result .ly-reason')).toContainText(/mismo perfume|se duplica/i);
     await expect(page.locator('#ly-actions [data-combo-add]')).toBeDisabled();
   });
 
@@ -55,13 +55,13 @@ test.describe('Layering: guía + combinador', () => {
     // Dos anclas densas → cuidado + dosis mínima honesta.
     await page.selectOption('#ly-a', 'ameer-al-oudh');
     await page.selectOption('#ly-b', 'asad-elixir');
-    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Combiná con cuidado');
+    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Mejor con cuidado');
     await expect(page).toHaveURL(/a=ameer-al-oudh&b=asad-elixir/);
 
     // Ancla + acento → el motor ordena la pareja (Ameer abajo).
     await page.selectOption('#ly-b', 'hawas-tropical');
     await expect(page.locator('#ly-result .ly-order li').first()).toContainText('Ameer Al Oudh');
-    await expect(page.locator('#ly-result .ly-verdict')).not.toContainText('Combiná con cuidado');
+    await expect(page.locator('#ly-result .ly-verdict')).not.toContainText('Mejor con cuidado');
   });
 
   test('"Agregar los dos" leaves 2 items in the cart and opens the drawer', async ({ page }) => {
@@ -98,7 +98,7 @@ test.describe('Layering: guía + combinador', () => {
 
     await expect(page.locator('#ly-a')).toHaveValue(ANCHOR);
     await expect(page.locator('#ly-b')).toHaveValue(ACCENT);
-    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Combinación fuerte');
+    await expect(page.locator('#ly-result .ly-verdict')).toContainText('Se llevan muy bien');
   });
 
   test('affinity meter shows the score with an accessible label', async ({ page }) => {
@@ -106,14 +106,14 @@ test.describe('Layering: guía + combinador', () => {
 
     // Par estrella: medidor con label accesible y texto visible "N/10".
     const meter = page.locator('#ly-result [data-affinity-meter]');
-    await expect(meter).toHaveAttribute('aria-label', /Afinidad \d+\/10 · Combinación fuerte/);
+    await expect(meter).toHaveAttribute('aria-label', /Se llevan \d+ de 10: Se llevan muy bien/);
     await expect(meter).toContainText('/10');
     await expect(meter.locator('.ly-tick--on').first()).toBeVisible();
 
     // Dos anclas densas → el medidor baja y pasa a rojo/cuidado.
     await page.selectOption('#ly-a', 'ameer-al-oudh');
     await page.selectOption('#ly-b', 'asad-elixir');
-    await expect(meter).toHaveAttribute('aria-label', /Combiná con cuidado/);
+    await expect(meter).toHaveAttribute('aria-label', /Mejor con cuidado/);
   });
 
   test('the hero anchor reaches the combos section under the header', async ({ page }) => {

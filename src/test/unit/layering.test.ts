@@ -65,13 +65,13 @@ describe('layering: afinidad', () => {
   it('dos anclas densas piden cuidado', () => {
     const result = layeringAffinity(byId('ameer-al-oudh'), byId('asad-elixir'));
     expect(result.verdict).toBe('cuidado');
-    expect(result.reason).toMatch(/anular|densos/i);
+    expect(result.reason).toMatch(/pesados|tapar/i);
   });
 
   it('dos dupes del mismo original no son layering: verdicto cuidado y sin dosis', () => {
     const result = layeringAffinity(byId('odyssey-mega-man'), byId('yeah'), { sameOriginal: true });
     expect(result.verdict).toBe('cuidado');
-    expect(result.reason).toMatch(/mismo perfume original|duplica el aroma/i);
+    expect(result.reason).toMatch(/mismo perfume|se duplica/i);
     expect(result.ratio).not.toMatch(/sprays/);
   });
 

@@ -97,9 +97,9 @@ const defAff = layeringAffinity(defA, defB);
 const defTotal = pairPrice(defAff.anchor, defAff.accent) ?? 0;
 
 const verdictMeta: Record<AffinityVerdict, { label: string; className: string }> = {
-  fuerte: { label: 'Combinación fuerte', className: 'ly-verdict--fuerte' },
-  buena: { label: 'Buena combinación', className: 'ly-verdict--buena' },
-  cuidado: { label: 'Combiná con cuidado', className: 'ly-verdict--cuidado' },
+  fuerte: { label: 'Se llevan muy bien', className: 'ly-verdict--fuerte' },
+  buena: { label: 'Pueden funcionar', className: 'ly-verdict--buena' },
+  cuidado: { label: 'Mejor con cuidado', className: 'ly-verdict--cuidado' },
 };
 
 // Anchos/altos reales (scripts/image-dims.mjs) para cero CLS en las botellas.
@@ -116,12 +116,12 @@ const familiaLink = (keyword: string): string | null => {
 };
 
 const matrix = [
-  { anchorWord: 'Amaderada', accentWord: 'Cítrica', verdict: 'Clásico seguro', note: 'La madera sostiene; lo liviano levanta la salida sin pelearse.' },
-  { anchorWord: 'Oriental vainilla', accentWord: 'Aromática verde', verdict: 'Dulce cortado', note: 'El mentolado corta el azúcar: gourmand usable de día.' },
-  { anchorWord: 'Cuero', accentWord: 'Floral frutal', verdict: 'Noche sin gritar', note: 'El floral doman el cuero: contraste que se recuerda sin saturar.' },
-  { anchorWord: 'Almizcle', accentWord: 'Dulce especiado', verdict: 'Limpio con carácter', note: 'Prolijo de día, cálido de cerca. El almizcle cose todo.' },
-  { anchorWord: 'Oriental', accentWord: 'Oriental vainilla', verdict: 'Cuidado', note: 'Dos anclas densas se pisan. Si los amás, 1 spray de cada uno y nada más.' },
-  { anchorWord: 'Gourmand', accentWord: 'Gourmand', verdict: 'Sobredosis', note: 'Excepción: si uno es claramente más liviano que el otro, puede cerrar.' },
+  { anchorWord: 'Amaderada', accentWord: 'Cítrica', verdict: 'Funciona seguro', note: 'La madera sostiene y el cítrico levanta. No se pelean.' },
+  { anchorWord: 'Oriental vainilla', accentWord: 'Aromática verde', verdict: 'Dulce y liviano', note: 'Lo verde corta el azúcar y lo deja liviano para el día.' },
+  { anchorWord: 'Cuero', accentWord: 'Floral frutal', verdict: 'Noche sin gritar', note: 'El floral suaviza el cuero. Se nota, pero no satura.' },
+  { anchorWord: 'Almizcle', accentWord: 'Dulce especiado', verdict: 'Limpio con carácter', note: 'Queda prolijo de día y cálido de cerca.' },
+  { anchorWord: 'Oriental', accentWord: 'Oriental vainilla', verdict: 'Con cuidado', note: 'Dos pesados se tapan. Si te gustan, un spray de cada uno.' },
+  { anchorWord: 'Gourmand', accentWord: 'Gourmand', verdict: 'Demasiado dulce', note: 'Si uno es mucho más liviano que el otro, todavía puede andar.' },
 ];
 
 // Ejemplos reales del stock para "qué evitar": pares que el propio combinador
@@ -135,31 +135,31 @@ const avoidExamples = [
 const faq = [
   {
     question: '¿Qué perfume va primero?',
-    answer: 'El más denso siempre va primero: amaderados, oud, vainillas, cueros, especidos. Sobre esa base, 30 a 60 segundos después, va el más liviano: cítricos, frescos, acuosos, florales. Es una heurística, no una ley: si tenés dos perfumes parecidos, probá los dos órdenes y quedate con el que leas mejor.',
+    answer: 'El más pesado va abajo y el más liviano arriba. Dejá pasar medio minuto entre uno y otro. Si son parecidos, probá los dos órdenes y quedate con el que más te guste.',
   },
   {
     question: '¿Se pueden mezclar marcas distintas?',
-    answer: 'Sí, y es lo más común: el layering justamente libera combinaciones entre casas. Nuestro catálogo completa los pairs con perfumes de Armaf, Lattafa, Maison Alhambra y otras marcas sin problema. Lo único que no se mezcla es el líquido dentro del frasco: las capas van sobre la piel.',
+    answer: 'Sí. Casi todos los pares mezclan marcas y no hay problema. Lo que no se hace es echar los dos líquidos en el mismo frasco: las capas van en la piel.',
   },
   {
     question: '¿Cuántos sprays uso?',
-    answer: '1 o 2 de cada perfume, no 2 de cada uno por las dudas. La regla: la dosis TOTAL no tiene que ser mayor a la de un solo perfume solo. Si arrancás con 2 del de abajo, ponele 1 arriba. Siempre podés sumar un spray más al rato; quitar no se puede.',
+    answer: 'Uno o dos de cada uno, no dos de cada uno por las dudas. La cantidad total no debería superar a la de un perfume solo. Si querés, sumá un spray más después; bajar no se puede.',
   },
   {
     question: '¿El layering hace que el perfume dure más?',
-    answer: 'No es un truco de duración, y desconfiá de quien te lo prometa. Lo que sí pasa: el ancla (la capa densa) suele ser más longeva que el acento, así que a medida que el acento se apaga, queda tu base sonando con otro carácter. Ganás evolución, no necesariamente horas.',
+    answer: 'No. No estira las horas. Lo que cambia es cómo evoluciona: cuando el de arriba se va, queda el de abajo con otro carácter.',
   },
   {
     question: '¿Mancha la ropa?',
-    answer: 'Puede, sobre todo en telas claras o de seda: los perfumes árabes concentrados tienen óleos y colorantes. Rociá sobre la piel, dejá secar y recién ahí te vestís. Si querés perfume en la ropa, probá primero en una costura interna.',
+    answer: 'Puede manchar, sobre todo en telas claras o seda. Rociá en la piel, esperá a que se seque y después te vestís. Si querés probar en una prenda, hacelo en una costura de adentro.',
   },
   {
     question: 'Tengo piel sensible. ¿Puedo hacer layering?',
-    answer: 'Con más precaución, no con prohibición. Hacé la prueba de contacto abierta (ROAT): aplicá la mezcla en un parche chico del antebrazo dos veces por día durante una semana. Si no hay rojeces ni picazón, aléate. Y menos sprays en total: con piel sensible, menos es más.',
+    answer: 'Andá con más cuidado, no hace falta prohibírtelo. Probá el par en un pedacito de antebrazo, dos veces por día durante una semana. Si no aparece rojez ni picazón, dale. Y usá menos sprays que con un perfume solo.',
   },
   {
     question: '¿Cuál es la forma más fácil de empezar?',
-    answer: 'Una de las combos curadas de esta guía, en decants de 5 ml: dos decants chicos, los probás una semana en capas y recién ahí decidís si querés los frascos. El combinador de arriba te deja testear cualquier par antes de comprar.',
+    answer: 'Probá uno de los pares de arriba en decants de 5 ml. Los usás una semana y después decidís si querés el frasco. El combinador te deja probar cualquier otro par antes de comprar.',
   },
 ];
 
@@ -189,7 +189,7 @@ const clientPerfumes = inStock.map((p) => ({
 }));
 
 const pageTitle = 'Layering: cómo combinar perfumes';
-const pageDescription = `Guía de layering para combinar dos perfumes en capas: ancla abajo, acento arriba. Probá cualquier par en el combinador y llevá los dos en decants de 5 ml con entrega en ${site.addressLocality}.`;
+const pageDescription = `Cómo combinar dos perfumes en capas: el más pesado abajo y el más liviano arriba. Probá tu par y llevá los dos en decants de 5 ml en ${site.addressLocality}.`;
 
 // URLs para los JSON-LD: se resuelven en el frontmatter (los scripts inline
 // viajan dentro del slot de Layout y allá `Astro` no está en scope).
@@ -249,7 +249,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
           </nav>
           <h1 id="ly-title" class="page-title ly-title">Layering: cómo combinar perfumes</h1>
           <p class="ly-sub">
-            Dos perfumes en capas: el denso abajo, el liviano arriba. Se leen como un solo perfume.
+            Poné el perfume más pesado abajo y el más liviano arriba. Se sienten como uno solo.
           </p>
 
           <div class="ly-hero-actions">
@@ -258,8 +258,8 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
           </div>
 
           <ul class="ly-roles-strip" aria-label="Los tres roles del layering">
-            <li><strong>Ancla</strong><span>el denso, va abajo</span></li>
-            <li><strong>Acento</strong><span>el liviano, va arriba</span></li>
+            <li><strong>Ancla</strong><span>el más pesado, va abajo</span></li>
+            <li><strong>Acento</strong><span>el más liviano, va arriba</span></li>
             <li><strong>Puente</strong><span>la nota que comparten</span></li>
           </ul>
         </div>
@@ -270,9 +270,9 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
     <section class="ly-section ly-section--tint" id="ly-combinador" aria-labelledby="ly-combinador-title">
       <div class="container">
         <h2 id="ly-combinador-title" class="ly-h2">Armá tu par</h2>
-        <p class="ly-hint">Elegí dos con stock. El veredicto usa notas y roles: manda tu nariz.</p>
+        <p class="ly-hint">Elegí dos que tengan stock. Te mostramos cómo se llevan; después decidís vos.</p>
         <noscript>
-          <p class="ly-noscript">Sin JavaScript el combinador no recalcula: te dejamos igual el veredicto del par estrella, y las combos curadas de abajo funcionan igual (se muestran todas).</p>
+          <p class="ly-noscript">Sin JavaScript no podemos recalcular el combinador, pero te dejamos un par de ejemplo. Los pares de abajo se ven todos.</p>
         </noscript>
 
         <div class="ly-comb">
@@ -284,7 +284,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   {roleGroups.map((g) => (
                     <optgroup label={g.label}>
                       {g.items.map((p) => (
-                        <option value={p.id} selected={p.id === defA.id}>{p.name} — {p.brand}</option>
+                        <option value={p.id} selected={p.id === defA.id}>{p.name} · {p.brand}</option>
                       ))}
                     </optgroup>
                   ))}
@@ -297,7 +297,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   {roleGroups.map((g) => (
                     <optgroup label={g.label}>
                       {g.items.map((p) => (
-                        <option value={p.id} selected={p.id === defB.id}>{p.name} — {p.brand}</option>
+                        <option value={p.id} selected={p.id === defB.id}>{p.name} · {p.brand}</option>
                       ))}
                     </optgroup>
                   ))}
@@ -306,7 +306,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
             </div>
           </div>
 
-          <div class="ly-result" id="ly-result" aria-live="polite">
+          <div class="ly-result" id="ly-result" aria-live="polite" data-fab-avoid>
             <div class="ly-preview" aria-hidden="true">
               <figure class="ly-bottle ly-bottle--prev">
                 <span class="ly-role-tag ly-role-tag--base">Base</span>
@@ -334,7 +334,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                 />
               </figure>
             </div>
-            <div class="ly-meter" data-affinity-meter role="img" aria-label={`Afinidad ${meterTicks(defAff.score)}/10 · ${verdictMeta[defAff.verdict].label}`}>
+            <div class="ly-meter" data-affinity-meter role="img" aria-label={`Se llevan ${meterTicks(defAff.score)} de 10: ${verdictMeta[defAff.verdict].label}`}>
               <span class:list={['ly-meter-label', `ly-meter-label--${defAff.verdict}`]}>{meterTicks(defAff.score)}/10</span>
               <span class="ly-meter-track" aria-hidden="true">
                 {Array.from({ length: 10 }, (_, i) => (
@@ -377,7 +377,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
     <section class="ly-section" id="combos" aria-labelledby="ly-combos-title">
       <div class="container">
         <h2 id="ly-combos-title" class="ly-h2">Pares que ya probamos</h2>
-        <p class="ly-hint">Curados y con stock real. Probá el que te guste o armá el tuyo arriba.</p>
+        <p class="ly-hint">Los que ya probamos, con stock real. Elegí uno o armá el tuyo arriba.</p>
 
         <div class="ly-combos" id="ly-combos-grid">
           {comboViews.map((c) => (
@@ -390,7 +390,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
               <header class="ly-combo-head">
                 <h3 class="ly-combo-title" title={c.title}>{c.title}</h3>
                 <div class="ly-combo-badges">
-                  <p class={`ly-combo-aff ly-combo-aff--${c.verdict}`}>Afinidad {c.verdict}</p>
+                  <p class={`ly-combo-aff ly-combo-aff--${c.verdict}`}>{verdictMeta[c.verdict].label}</p>
                   {c.lowStock && <Chip variant="low-stock">Poco stock</Chip>}
                 </div>
               </header>
@@ -455,9 +455,9 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
         <ol class="ly-steps">
           {(
             [
-              ['Elegí el par', 'Uno denso (madera, oud, vainilla, cuero) y uno liviano (cítrico, fresco, floral).'],
-              ['Ancla abajo', 'El denso primero, sobre la piel. Esperá 30-60 segundos y recién ahí el liviano arriba.'],
-              ['No frotes', 'Dejá secar solo. Juzgá el resultado a los 20-60 minutos, cuando las capas se acomodan.'],
+              ['Elegí el par', 'Uno pesado (madera, oud, vainilla) y uno liviano (cítrico, fresco, floral).'],
+              ['Ancla abajo', 'El pesado primero, sobre la piel. Esperá medio minuto y poné el liviano arriba.'],
+              ['No frotes', 'Dejá que se seque solo. Recién a los 20 o 60 minutos vas a saber cómo queda.'],
             ] as [string, string][]
           ).map(([title, text], i) => (
             <li class="ly-step">
@@ -479,9 +479,9 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
         <ul class="ly-avoid">
           {(
             [
-              ['Dos potentes a la vez', 'Oud + cuero, o dos orientales densos: se pisan y el resultado es ruido.', 'dos-potentes'],
-              ['Dos gourmands', 'Vainilla sobre praliné es empalague x2. El azúcar se corta con verde, cítrico o almizcle.', 'dos-dulces'],
-              ['Mezclar en el frasco', 'Las capas van sobre la piel, nunca dentro del envase: no se puede deshacer.', null],
+              ['Dos fuertes juntos', 'Oud con cuero, o dos orientales pesados, se tapan. Elegí uno fuerte y uno suave.', 'dos-potentes'],
+              ['Dos dulces', 'Vainilla sobre praliné empalaga. Cortalo con algo verde, cítrico o almizcle.', 'dos-dulces'],
+              ['No mezcles en el frasco', 'Las capas van en la piel. Si echás uno dentro del otro, arruinás los dos.', null],
             ] as [string, string, string | null][]
           ).map(([title, text, exampleKey]) => {
             const ex = exampleKey ? avoidExamples.find((e) => e.key === exampleKey) : undefined;
@@ -495,7 +495,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   <a
                     class="ly-avoid-example"
                     href={`?a=${ex.a}&b=${ex.b}`}
-                    aria-label={`Ver el veredicto de ${a.name} + ${b.name}`}
+                    aria-label={`Ver cómo se llevan ${a.name} y ${b.name}`}
                   >
                     Ver ejemplo real →
                   </a>
@@ -510,32 +510,32 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
     {/* ================= 6 · Para profundizar (contenido colapsado) ================= */}
     <section class="ly-section ly-section--tint" id="mas-info" aria-labelledby="ly-mas-info-title">
       <div class="container ly-prose">
-        <h2 id="ly-mas-info-title" class="ly-h2">Para profundizar</h2>
+        <h2 id="ly-mas-info-title" class="ly-h2">Si querés saber más</h2>
 
         <details class="ly-safety">
-          <summary>Qué es el layering (y qué no)</summary>
+          <summary>Qué es el layering</summary>
           <p>
-            Layering es aplicarte dos perfumes (máximo tres) en capas sobre la piel: primero el más
-            denso, esperás medio minuto, y encima el más liviano. Bien hecho, se siente como
-            <em>un</em> perfume con más matices, no como dos peleando.
+            Ponerte dos perfumes en capas, uno sobre otro. Primero el más pesado, esperás medio
+            minuto y arriba el más liviano. Bien hecho se siente como un perfume solo, con más
+            matices.
           </p>
           <p>
-            No es mezclar líquidos dentro de un frasco (arruina dos perfumes), ni sumar dosis para
-            “durar el doble”, ni una fórmula con garantía. Es una heurística: el resultado cambia en
-            cada piel. Por eso la forma barata de probarlo son dos decants de 5 ml.
+            No es echar los dos en el mismo frasco: eso arruina los dos. Tampoco es poner el doble
+            para que dure más. Es una forma de probar, y en cada piel sale distinto. Por eso conviene
+            arrancar con dos decants de 5 ml.
           </p>
         </details>
 
         <details class="ly-safety">
-          <summary>Matriz de familias: base × acento</summary>
+          <summary>Qué familia va con cuál</summary>
           <div class="ly-table-wrap">
             <table class="ly-table">
-              <caption class="ly-table-caption">Qué esperar cuando una familia funciona de ancla y otra de acento.</caption>
+              <caption class="ly-table-caption">Qué pasa cuando una familia va abajo y otra arriba.</caption>
               <thead>
                 <tr>
-                  <th scope="col">Base (abajo)</th>
-                  <th scope="col">Acento (arriba)</th>
-                  <th scope="col">Qué esperar</th>
+                  <th scope="col">Abajo</th>
+                  <th scope="col">Arriba</th>
+                  <th scope="col">Cómo queda</th>
                 </tr>
               </thead>
               <tbody>
@@ -544,14 +544,14 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   const bLink = familiaLink(row.accentWord);
                   return (
                     <tr>
-                      <th scope="row" data-label="Base (abajo)">
+                      <th scope="row" data-label="Abajo">
                         {aLink ? <a href={aLink} class="ly-inline-link">{row.anchorWord}</a> : row.anchorWord}
                       </th>
-                      <td data-label="Acento (arriba)">
+                      <td data-label="Arriba">
                         {bLink ? <a href={bLink} class="ly-inline-link">{row.accentWord}</a> : row.accentWord}
                       </td>
-                      <td data-label="Qué esperar">
-                        <span class={`ly-cell-verdict ${row.verdict === 'Cuidado' || row.verdict === 'Sobredosis' ? 'ly-cell-verdict--warn' : 'ly-cell-verdict--ok'}`}>{row.verdict}</span>
+                      <td data-label="Cómo queda">
+                        <span class={`ly-cell-verdict ${row.verdict === 'Con cuidado' || row.verdict === 'Demasiado dulce' ? 'ly-cell-verdict--warn' : 'ly-cell-verdict--ok'}`}>{row.verdict}</span>
                         <span class="ly-cell-note">{row.note}</span>
                       </td>
                     </tr>
@@ -563,33 +563,34 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
         </details>
 
         <details class="ly-safety">
-          <summary>Piel, ropa y nariz</summary>
+          <summary>Piel, ropa y olfato</summary>
           <p>
-            <strong>Piel sensible:</strong> hacé una prueba de contacto (ROAT) en un parche chico
-            del antebrazo, dos veces por día durante una semana. Sin rojeces ni picazón, adelante.
-            Con dos perfumes la carga se acumula: menos sprays que con uno solo.
+            <strong>Piel sensible:</strong> probá el par en un pedacito del antebrazo, dos veces por
+            día durante una semana. Si no se irrita, dale. Con dos perfumes la piel recibe más
+            ingredientes, así que usá menos sprays que con uno solo.
           </p>
           <p>
-            <strong>Ropa:</strong> los árabes concentrados pueden manchar tela clara o seda. Rociá
-            sobre la piel seca, esperá y recién ahí te vestís. Para perfumar una prenda, probá en una
-            costura interna.
+            <strong>Ropa:</strong> los perfumes árabes suelen manchar tela clara o seda. Rociá en la
+            piel, esperá a que se seque y recién ahí te vestís. Si querés perfumar una prenda, probá
+            en una costura de adentro.
           </p>
           <p>
-            <strong>Fatiga olfativa:</strong> tu nariz se acostumbra a los 10 minutos. Oliteá aire o
-            preguntale a alguien de confianza, y juzgá la evolución a los 20-60 minutos.
+            <strong>Olfato:</strong> a los diez minutos tu nariz se acostumbra y te hace creer que no
+            dura. Salí al aire un rato o preguntale a alguien de confianza. El aroma real se juzga
+            entre los 20 y los 60 minutos.
           </p>
         </details>
 
         <details class="ly-safety">
-          <summary>Layering con el clima de Córdoba</summary>
+          <summary>Cómo cambia con el clima de Córdoba</summary>
           <p>
-            <strong>Verano:</strong> el calor dispara la proyección. Menos capas y menos sprays: un
-            fresco o un almizcle abajo y un cítrico arriba, máximo 1 spray de cada uno. Gourmand y
-            cuero, en dosis mínimas o para la noche.
+            <strong>Verano:</strong> con calor el perfume se agranda. Bajá la dosis: un fresco o un
+            almizcle abajo y un cítrico arriba, un spray de cada uno. Los dulces y el cuero, para la
+            noche o en poca cantidad.
           </p>
           <p>
-            <strong>Invierno:</strong> el frío aplana las salidas y el par denso se luce. Gourmand o
-            cuero abajo, floral o frutal arriba. Podés subir a 2 sprays de ancla sin molestar.
+            <strong>Invierno:</strong> con frío el perfume se achica. Ahí conviene un dulce o un
+            cuero abajo y algo floral o frutal arriba. Dos sprays del de abajo no molestan.
           </p>
         </details>
       </div>
@@ -607,7 +608,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
     <section class="ly-cta" aria-labelledby="ly-cta-title">
       <div class="container">
         <h2 id="ly-cta-title" class="ly-h2 ly-h2--center">Armá tu par en decants de 5 ml</h2>
-        <p class="ly-cta-text">Dos decants chicos, una semana de pruebas y después decidís. Entrega en {site.addressLocality}.</p>
+        <p class="ly-cta-text">Dos decants de 5 ml para probar una semana. Después ves si querés el frasco. Entrega en {site.addressLocality}.</p>
         <div class="ly-cta-actions">
           <a href="#ly-combinador" class="btn btn--primary btn--lg">Armar mi par</a>
           <a href={`${BASE}catalogo/decants/`} class="btn btn--secondary btn--lg" data-fab-avoid>Ver catálogo</a>
@@ -644,9 +645,9 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
   }
 
   const VERDICT_LABEL: Record<string, string> = {
-    fuerte: 'Combinación fuerte',
-    buena: 'Buena combinación',
-    cuidado: 'Combiná con cuidado',
+    fuerte: 'Se llevan muy bien',
+    buena: 'Pueden funcionar',
+    cuidado: 'Mejor con cuidado',
   };
 
   const norm = (v: string): string =>
@@ -811,7 +812,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
             .join('')}</ul>`
         : '';
       const ticks = Math.max(0, Math.min(10, Math.round(aff.score)));
-      const meterLabel = `Afinidad ${ticks}/10 · ${VERDICT_LABEL[aff.verdict]}`;
+      const meterLabel = `Se llevan ${ticks} de 10: ${VERDICT_LABEL[aff.verdict]}`;
       const meter =
         `<div class="ly-meter" data-affinity-meter role="img" aria-label="${escapeHtml(meterLabel)}">` +
         `<span class="ly-meter-label ly-meter-label--${aff.verdict}">${ticks}/10</span>` +
@@ -980,10 +981,10 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
         const rest = visible.length - shown.length;
         if (capped && rest > 0) {
           showMoreWrap.hidden = false;
-          showMoreBtn.textContent = `Ver los ${rest} pares restantes`;
+          showMoreBtn.textContent = `Ver los otros ${rest} pares`;
         } else if (visible.length > COMBO_CAP && !filtersActive()) {
           showMoreWrap.hidden = false;
-          showMoreBtn.textContent = 'Mostrar menos';
+          showMoreBtn.textContent = 'Ver menos';
         } else {
           showMoreWrap.hidden = true;
         }

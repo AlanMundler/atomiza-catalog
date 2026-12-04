@@ -127,17 +127,21 @@ export function layeringAffinity(a: Perfume, b: Perfume, options: LayeringAffini
     ratio = `1 spray de cada uno, sobre crema neutra`;
   }
 
+  const names = shared.slice(0, 3).map((n) => n.toLowerCase());
+  const joined = names.length <= 1
+    ? names[0] ?? ''
+    : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
   const bridge = shared.length
-    ? `Comparten ${shared.slice(0, 3).join(', ').toLowerCase()}: esa nota es la que hace que se lean como un solo perfume.`
-    : 'No comparten notas obvias: probalos primero en papel secante antes de la piel.';
+    ? `Comparten ${joined}. Eso los une.`
+    : 'No comparten notas a la vista: probalos en un papel antes de la piel.';
 
   const reason = options.sameOriginal
-    ? 'Los dos son interpretaciones del mismo perfume original: combinarlos duplica el aroma en vez de crear uno nuevo. Cambiá uno de los dos.'
+    ? 'Los dos son versiones del mismo perfume: si los ponés juntos, el aroma se duplica. Cambiá uno.'
     : verdict === 'fuerte'
-      ? `Un ancla y un acento con nota puente. ${bridge}`
+      ? `Uno pesado abajo y uno liviano arriba. ${bridge}`
       : verdict === 'buena'
-        ? `Pueden funcionar: los roles no son ideales, pero la nota puente sostiene la mezcla. ${bridge}`
-        : `Los dos son densos, dulces o del mismo tipo: pueden anularse. ${bridge}`;
+        ? `Pueden funcionar aunque no sean el par ideal. ${bridge}`
+        : `Los dos son pesados, dulces o del mismo tipo: se pueden tapar. ${bridge}`;
 
   return { score, verdict, shared, anchor, accent, ratio, reason };
 }
