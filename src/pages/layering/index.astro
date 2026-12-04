@@ -284,7 +284,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   {roleGroups.map((g) => (
                     <optgroup label={g.label}>
                       {g.items.map((p) => (
-                        <option value={p.id} selected={p.id === defA.id}>{p.name} · {p.brand}</option>
+                        <option value={p.id} selected={p.id === defA.id} title={`${p.name} · ${p.brand}`}>{p.name}</option>
                       ))}
                     </optgroup>
                   ))}
@@ -297,7 +297,7 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
                   {roleGroups.map((g) => (
                     <optgroup label={g.label}>
                       {g.items.map((p) => (
-                        <option value={p.id} selected={p.id === defB.id}>{p.name} · {p.brand}</option>
+                        <option value={p.id} selected={p.id === defB.id} title={`${p.name} · ${p.brand}`}>{p.name}</option>
                       ))}
                     </optgroup>
                   ))}
@@ -1585,12 +1585,30 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
 
   .ly-pickers {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: 1fr;
     gap: 12px;
     align-items: end;
   }
 
-  @media (max-width: 480px) {
+  .ly-swap {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  @media (min-width: 768px) {
+    .ly-pickers {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .ly-swap {
+      justify-self: auto;
+      transform: none;
+    }
+  }
+
+  /* Desde 960 el combinador pone los controles en una columna de 300-420:
+     dos selects en fila quedarían en ~155 px y cortarían el nombre. */
+  @media (min-width: 960px) {
     .ly-pickers {
       grid-template-columns: 1fr;
     }
@@ -2983,5 +3001,19 @@ const meterTicks = (score: number): number => Math.max(0, Math.min(10, Math.roun
   .ly-reason,
   .ly-combo-why {
     text-wrap: pretty;
+  }
+
+  /* En 320-400 el select pierde 40 px en el chevron y 24 en el borde:
+     con 13 px el nombre más largo del catálogo entra completo. */
+  @media (max-width: 400px) {
+    .ly-comb-controls {
+      padding: 16px;
+    }
+
+    .ly-field select {
+      font-size: 13px;
+      padding-right: 32px;
+      background-position: right 8px center;
+    }
   }
 </style>
