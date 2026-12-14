@@ -88,4 +88,5 @@ export const QUIZ_PROFILES: Record<string, PerfumeProfile> = {
   'angham-second-song': { styles: ['frutal', 'floral', 'dulce-vainilla'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'notoria', weather: ['calor'] },
   'summit-elixir': { styles: ['citrico-fresco', 'amaderado'], occasions: ['trabajo', 'todo-el-dia'], intensity: 'notoria', weather: ['todo-el-ano'] },
   'hawas-diva': { styles: ['frutal', 'floral', 'ambarado-especiado'], occasions: ['noche', 'especiales'], intensity: 'intensa', weather: ['frio'] },
+  'rayhaan-elixir': { styles: ['ambarado-especiado', 'dulce-vainilla'], occasions: ['noche', 'todo-el-dia'], intensity: 'intensa', weather: ['frio'] },
 };
