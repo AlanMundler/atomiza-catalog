@@ -666,6 +666,16 @@ export const inspiraciones: Inspiracion[] = [
     familia: 'Oriental Floral',
     originalImageId: '55805',
   },
+  {
+    perfumeSlug: 'rayhaan-elixir',
+    perfumeBrand: 'Rayhaan',
+    perfumeName: 'Elixir',
+    original: 'Le Male Elixir',
+    casa: 'Jean Paul Gaultier',
+    slug: 'le-male-elixir-rayhaan',
+    familia: 'Oriental Amaderada',
+    originalImageId: '81642',
+  },
 ];
 
 /** Devuelve la inspiración de un perfume por su slug, si existe. */
