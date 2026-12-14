@@ -51,7 +51,7 @@ export const site = {
   // v38: precio del frasco en Hayaati (black) y Hayaati Florence: $65.000)
   // v39: frascos 100 ml nuevos en Yara Elixir ($85.000), Hawas Kobra ($90.000), Aquatica ($75.000) y Reflection ($95.000))
   // v40: fechas de alta y votos para ordenar
-  dataVersion: '40',
+  dataVersion: '41',
   instagramHandle: 'atomiza.cba',
   instagramUrl: 'https://instagram.com/atomiza.cba',
   tiktokHandle: 'atomiza.cba',

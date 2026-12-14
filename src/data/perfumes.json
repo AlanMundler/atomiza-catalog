@@ -3445,6 +3445,45 @@
       "featured": false,
       "addedAt": "2026-11-11",
       "fragranticaVotes": 392
+    },
+    {
+      "id": "rayhaan-elixir",
+      "slug": "rayhaan-elixir",
+      "brand": "Rayhaan",
+      "name": "Elixir",
+      "gender": "unisex",
+      "olfactoryFamily": "Oriental Amaderada",
+      "description": "Inspirado en Le Male Elixir de Jean Paul Gaultier. Menta y bergamota frescas con lavanda y benjuí al corazón sobre vainilla dulce y haba tonka. Cálido, avainillado y envolvente: rinde mejor en climas fríos y de noche.",
+      "notes": {
+        "top": [
+          "Menta",
+          "Bergamota"
+        ],
+        "heart": [
+          "Lavanda",
+          "Benjuí"
+        ],
+        "base": [
+          "Vainilla",
+          "Haba Tonka"
+        ]
+      },
+      "images": [
+        {
+          "src": "images/perfumes/rayhaan-elixir.avif",
+          "alt": "Rayhaan Elixir"
+        }
+      ],
+      "sizes": [
+        {
+          "ml": 5,
+          "price": 8000,
+          "stock": 10
+        }
+      ],
+      "featured": false,
+      "addedAt": "2026-12-14",
+      "fragranticaVotes": 1814
     }
   ]
 }
