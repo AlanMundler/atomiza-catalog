@@ -7,7 +7,7 @@ import Faq from '@/components/ui/Faq.astro';
 import perfumesData from '@/data/perfumes.json';
 import { isSizeAvailable, primarySize } from '@/utils/stock';
 import { resenas, resenasRating, hasResenas } from '@/data/resenas';
-import { site } from '@/site.config';
+import { site, assetUrl } from '@/site.config';
 import { TRIDENT_DISCOUNT, TRIDENT_BULK_PER_DECANT } from '@/utils/trident';
 import { formatPrice } from '@/utils/formatters';
 import { jsonLd } from '@/utils/jsonld';
@@ -68,7 +68,7 @@ const faqs = [
 ] as const;
 ---
 
-<Layout title={homeTitle} description={homeDescription} preloadImages={homePerfumes[0] ? [homePerfumes[0].images[0]?.src] : []}>
+<Layout title={homeTitle} description={homeDescription} preloadImages={[assetUrl('images/perfumes/hero-atomiza-780.avif')]}>
   <script is:inline type="application/ld+json" set:html={jsonLd({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -89,16 +89,31 @@ const faqs = [
     <span class="promo-strip-cta">Ver →</span>
   </button>
   <section class="hero" aria-labelledby="hero-heading">
-    <div class="container">
-      <h1 id="hero-heading" class="page-title hero-title">{site.hero.title} <strong>{site.hero.titleHighlight}</strong></h1>
-      <p class="hero-subtitle">{site.hero.subtitle}</p>
-      <p class="hero-price-note">{site.hero.priceNote}</p>
-      <div class="hero-cta">
-        <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--lg">{site.hero.ctaPrimary}</a>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">{site.hero.eyebrow}</p>
+        <h1 id="hero-heading" class="hero-title">
+          {site.hero.title} <strong>{site.hero.titleHighlight}</strong>
+        </h1>
+        <p class="hero-subtitle">{site.hero.subtitle}</p>
+        <p class="hero-price-note">{site.hero.priceNote}</p>
+        <div class="hero-actions">
+          <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--lg">{site.hero.ctaPrimary}</a>
+          <a href={`${BASE}quiz/`} class="hero-quiz-link">{site.hero.ctaSecondary} →</a>
+        </div>
       </div>
-      <p class="hero-alt">
-        ¿No sabés por dónde empezar? <a href={`${BASE}quiz/`}>{site.hero.ctaSecondary}</a> o <a href={`${BASE}tridentes/`}>{site.hero.ctaTertiary}</a>
-      </p>
+      <div class="hero-visual" aria-hidden="true">
+        <picture>
+          <source type="image/avif"
+                  srcset={`${assetUrl('images/perfumes/hero-atomiza-585.avif')} 585w,
+                          ${assetUrl('images/perfumes/hero-atomiza-780.avif')} 780w,
+                          ${assetUrl('images/perfumes/hero-atomiza-1400.avif')} 1400w,
+                          ${assetUrl('images/perfumes/hero-atomiza-1800.avif')} 1800w`}
+                  sizes="(min-width: 1025px) 48vw, (min-width: 768px) 55vw, 100vw">
+          <img src={assetUrl('images/perfumes/hero-atomiza-780.avif')} alt=""
+               width="780" height="900" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
+      </div>
     </div>
   </section>
 
@@ -151,7 +166,9 @@ const faqs = [
           </div>
         ))}
       </div>
-      <a href={`${BASE}catalogo/decants/`} class="home-perfumes-cta">Ver todo el catálogo →</a>
+      <a href={`${BASE}catalogo/decants/`} class="btn btn--secondary home-perfumes-cta">
+        {site.home.viewAll.replace('{count}', String(inStockPerfumes.length))}
+      </a>
     </div>
   </section>
 
@@ -318,6 +335,25 @@ const faqs = [
     </div>
   </section>
 
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="container closing-inner">
+      <p class="closing-eyebrow">{site.closing.eyebrow}</p>
+      <h2 id="closing-title" class="closing-title">{site.closing.title}</h2>
+      <p class="closing-sub">{site.closing.subtitle}</p>
+      <div class="closing-actions">
+        <a href={`${BASE}catalogo/decants/`} class="btn btn--primary btn--lg">{site.closing.ctaCatalog}</a>
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn--secondary closing-wa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          {site.closing.ctaWhatsapp}
+        </a>
+      </div>
+      <p class="closing-note">{site.closing.reassurance} · {site.trust.delivery}</p>
+    </div>
+  </section>
+
   <script>
     import { bindOnce, onPageLoad } from '@/utils/view-transitions';
     import { tridenteProgressText } from '@/utils/tridente-live';
@@ -390,72 +426,223 @@ const faqs = [
 </Layout>
 
 <style>
+  /* Hero: copy alineado a la izquierda + botella que sangra al borde
+     derecho en desktop y asoma bajo el copy en mobile. Sin radios ni
+     sombras: la fusión con el fondo es por máscara de gradiente. */
   .hero {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 48px 0 40px;
+    padding: var(--spacing-stack-sm) 0 0;
+    background:
+      radial-gradient(120% 90% at 85% 100%,
+        color-mix(in srgb, var(--color-primary) 7%, transparent) 0%,
+        transparent 60%),
+      var(--color-background);
   }
 
-  /* Tipografía y escala mobile: clase global `.page-title` (global.css). */
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 var(--spacing-stack-sm);
+  }
+
+  .hero-eyebrow {
+    margin: 0 0 12px;
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
   .hero-title {
     margin: 0;
+    text-align: left;
+    font-family: var(--font-family);
+    font-size: var(--font-headline-lg-mobile-size);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-on-surface);
+    text-wrap: balance;
   }
 
   .hero-title strong {
     color: var(--color-primary);
+    font-weight: 300;
   }
 
   .hero-subtitle {
+    margin: 12px 0 0;
+    max-width: 44ch;
     font-family: var(--font-family);
-    font-size: var(--font-body-lg-size);
-    line-height: var(--font-body-lg-line-height);
-    letter-spacing: var(--font-body-lg-tracking);
+    font-size: var(--font-body-md-size);
+    line-height: var(--font-body-md-line-height);
+    letter-spacing: var(--font-body-md-tracking);
     color: var(--color-on-surface-variant);
-    max-width: 640px;
-    margin: var(--spacing-stack-sm) auto 0;
+    text-wrap: pretty; /* D1 */
   }
 
   .hero-price-note {
+    display: inline-block;
+    margin: var(--spacing-stack-sm) 0 0;
+    padding-top: 8px;
+    border-top: var(--border-width) solid var(--color-outline-variant);
     font-family: var(--font-family);
     font-size: var(--font-label-sm-size);
     font-weight: var(--font-label-sm-weight);
     letter-spacing: var(--font-label-sm-tracking);
     text-transform: uppercase;
     color: var(--color-primary);
-    margin: var(--spacing-stack-sm) 0 0;
   }
 
-  .hero-cta {
+  .hero-actions {
     display: flex;
-    justify-content: center;
-    margin-top: var(--spacing-stack-md);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-stack-sm);
+    margin-top: var(--spacing-stack-sm);
   }
 
-  .hero-cta .btn {
-    min-height: 52px;
-    padding-inline: 36px;
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 48px;
   }
 
-  .hero-alt {
+  .hero-quiz-link {
+    align-self: center;
     font-family: var(--font-family);
     font-size: var(--font-body-md-size);
-    color: var(--color-on-surface-variant);
-    text-align: center;
-    margin: var(--spacing-stack-sm) 0 0;
-  }
-
-  .hero-alt a {
     color: var(--color-primary);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--transition-duration) var(--transition-easing);
+    text-decoration: none;
+    border-bottom: var(--border-width) solid transparent;
+    padding-bottom: 2px;
+    transition: border-color var(--transition-duration) var(--transition-easing);
   }
 
-  .hero-alt a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    .hero-quiz-link:hover {
+      border-bottom-color: currentColor;
+    }
+  }
+
+  .hero-visual {
+    position: relative;
+    height: clamp(220px, 40vh, 300px);
+    margin-right: calc(-1 * var(--spacing-margin-mobile));
+    overflow: hidden;
+  }
+
+  .hero-visual picture,
+  .hero-visual img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-visual img {
+    object-fit: cover;
+    object-position: 65% 100%;
+  }
+
+  .hero-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, var(--color-background) 0%, transparent 26%),
+      linear-gradient(to right, var(--color-background) 0%, transparent 22%);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding: var(--spacing-stack-md) 0 0;
+    }
+
+    .hero-title {
+      font-size: var(--font-headline-lg-size);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-subtitle {
+      font-size: var(--font-body-lg-size);
+      max-width: 46ch;
+      margin-top: var(--spacing-stack-sm);
+    }
+
+    .hero-visual {
+      height: 380px;
+    }
+  }
+
+  @media (min-width: 1025px) {
+    .hero {
+      padding: var(--spacing-stack-md) 0 var(--spacing-stack-sm);
+    }
+
+    .hero-inner {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: var(--spacing-stack-md);
+      min-height: 520px;
+    }
+
+    .hero-title {
+      font-size: clamp(var(--font-headline-lg-size), 4.2vw, var(--font-display-lg-size));
+      font-weight: var(--font-display-lg-weight);
+      line-height: var(--font-display-lg-line-height);
+      letter-spacing: 0.1em;
+    }
+
+    .hero-actions {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--spacing-stack-md);
+    }
+
+    .hero-actions .btn {
+      width: auto;
+      min-height: 52px;
+      padding-inline: 36px;
+    }
+
+    .hero-visual {
+      height: 520px;
+      margin-right: calc(-1 * var(--spacing-gutter));
+      width: calc(100% + var(--spacing-gutter));
+    }
+
+    .hero-visual::before {
+      background:
+        linear-gradient(to bottom, var(--color-background) 0%, transparent 14%),
+        linear-gradient(to right, var(--color-background) 0%, transparent 30%),
+        linear-gradient(to left, var(--color-background) 0%, transparent 12%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy {
+      animation: hero-copy-rise 600ms var(--transition-easing) both;
+    }
+
+    @keyframes hero-copy-rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
   }
 
   /* Tira de promociones a todo el ancho, pegada al header: abre el modal
@@ -711,30 +898,6 @@ const faqs = [
     }
   }
 
-  @media (max-width: 1024px) {
-    .hero {
-      padding: 20px 0 12px;
-    }
-
-    .hero-title {
-      font-size: var(--font-headline-lg-mobile-size);
-    }
-
-    .hero-subtitle {
-      font-size: var(--font-body-md-size);
-    }
-
-    .hero-cta {
-      width: 100%;
-    }
-
-    .hero-cta .btn {
-      width: 100%;
-      max-width: 320px;
-      min-height: 48px;
-    }
-  }
-
   .section-title {
     font-family: var(--font-family);
     font-size: var(--font-headline-lg-size);
@@ -785,6 +948,7 @@ const faqs = [
     letter-spacing: var(--font-headline-lg-tracking);
     text-transform: uppercase;
     color: var(--color-on-surface);
+    text-wrap: balance;
     margin: 0 0 var(--spacing-stack-sm);
   }
 
@@ -948,6 +1112,7 @@ const faqs = [
     line-height: var(--font-body-md-line-height);
     letter-spacing: var(--font-body-md-tracking);
     color: var(--color-on-surface-variant);
+    text-wrap: pretty;
     margin: 0;
   }
 
@@ -996,20 +1161,13 @@ const faqs = [
   }
 
   .home-perfumes-cta {
-    display: inline-flex;
+    display: flex;
+    justify-content: center;
     align-items: center;
-    min-height: 44px;
+    width: fit-content;
+    margin-inline: auto;
     margin-top: var(--spacing-stack-md);
-    font-family: var(--font-family);
-    font-size: var(--font-body-md-size);
-    font-weight: 500;
-    color: var(--color-primary);
-    text-decoration: none;
-    transition: opacity var(--transition-duration) var(--transition-easing);
-  }
-
-  .home-perfumes-cta:hover {
-    opacity: 0.8;
+    min-height: 48px;
   }
 
   .home-perfume-head {
@@ -1082,6 +1240,7 @@ const faqs = [
     text-transform: uppercase;
     color: var(--color-primary);
     text-align: center;
+    text-wrap: pretty;
     margin: var(--spacing-stack-md) 0 0;
   }
 
@@ -1131,6 +1290,100 @@ const faqs = [
   .faq {
     padding: var(--spacing-stack-lg) 0;
     border-top: var(--border-width) solid var(--color-outline-variant);
+  }
+
+  /* Banda de cierre: último paso (catálogo o WhatsApp). */
+  .closing {
+    padding: var(--spacing-stack-lg) 0;
+    border-top: var(--border-width) solid var(--color-outline-variant);
+    background:
+      radial-gradient(90% 120% at 50% 130%,
+        color-mix(in srgb, var(--color-primary) 9%, transparent) 0%,
+        transparent 55%),
+      var(--color-background);
+    text-align: center;
+  }
+
+  .closing-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .closing-eyebrow {
+    margin: 0 0 12px;
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    font-weight: var(--font-label-sm-weight);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  .closing-title {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-headline-lg-mobile-size);
+    font-weight: 300;
+    line-height: var(--font-headline-lg-line-height);
+    letter-spacing: var(--font-headline-lg-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface);
+    text-wrap: balance;
+  }
+
+  .closing-sub {
+    margin: var(--spacing-stack-sm) 0 0;
+    max-width: 44ch;
+    font-size: var(--font-body-md-size);
+    line-height: var(--font-body-md-line-height);
+    color: var(--color-on-surface-variant);
+    text-wrap: pretty;
+  }
+
+  .closing-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-stack-sm);
+    width: 100%;
+    margin-top: var(--spacing-stack-md);
+  }
+
+  .closing-actions .btn {
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+  }
+
+  .closing-wa svg {
+    flex-shrink: 0;
+  }
+
+  .closing-note {
+    margin: var(--spacing-stack-sm) 0 0;
+    font-family: var(--font-family);
+    font-size: var(--font-label-sm-size);
+    letter-spacing: var(--font-label-sm-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  @media (min-width: 768px) {
+    .closing-title {
+      font-size: var(--font-headline-lg-size);
+      font-weight: var(--font-headline-lg-weight);
+    }
+
+    .closing-actions {
+      flex-direction: row;
+      justify-content: center;
+      width: auto;
+    }
+
+    .closing-actions .btn {
+      width: auto;
+    }
   }
 
   @media (max-width: 640px) {

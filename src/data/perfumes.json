@@ -30,7 +30,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/luminous-sahara.avif",
+          "src": "images/perfumes/luminous-sahara.avif?v=2",
           "alt": "Maison Alhambra Luminous Sahara"
         }
       ],
@@ -75,7 +75,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hercules.avif",
+          "src": "images/perfumes/hercules.avif?v=2",
           "alt": "Maison Alhambra Hercules"
         }
       ],
@@ -119,7 +119,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/dark-door-sport.avif",
+          "src": "images/perfumes/dark-door-sport.avif?v=2",
           "alt": "Maison Alhambra Dark Door Sport"
         }
       ],
@@ -167,7 +167,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/jorge-di-profumo.avif",
+          "src": "images/perfumes/jorge-di-profumo.avif?v=2",
           "alt": "Maison Alhambra Jorge Di Profumo"
         }
       ],
@@ -215,7 +215,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/your-touch.avif",
+          "src": "images/perfumes/your-touch.avif?v=2",
           "alt": "Maison Alhambra Your Touch"
         }
       ],
@@ -263,7 +263,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/glacier-ultra.avif",
+          "src": "images/perfumes/glacier-ultra.avif?v=2",
           "alt": "Maison Alhambra Glacier Ultra"
         }
       ],
@@ -309,7 +309,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/perseus-exclusif.avif",
+          "src": "images/perfumes/perseus-exclusif.avif?v=2",
           "alt": "Maison Alhambra Perseus Exclusif"
         }
       ],
@@ -352,7 +352,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/tonic-malt.avif",
+          "src": "images/perfumes/tonic-malt.avif?v=2",
           "alt": "Maison Alhambra Tonic Malt"
         }
       ],
@@ -393,7 +393,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/salvo-intense.avif",
+          "src": "images/perfumes/salvo-intense.avif?v=2",
           "alt": "Maison Alhambra Salvo Intense"
         }
       ],
@@ -430,7 +430,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/glacier-bold.avif",
+          "src": "images/perfumes/glacier-bold.avif?v=2",
           "alt": "Maison Alhambra Glacier Bold"
         }
       ],
@@ -475,7 +475,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/your-touch-intense.avif",
+          "src": "images/perfumes/your-touch-intense.avif?v=2",
           "alt": "Maison Alhambra Your Touch Intense"
         }
       ],
@@ -520,7 +520,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/yeah.avif",
+          "src": "images/perfumes/yeah.avif?v=2",
           "alt": "Maison Alhambra Yeah!"
         }
       ],
@@ -563,7 +563,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/baroque-rouge-540.avif",
+          "src": "images/perfumes/baroque-rouge-540.avif?v=2",
           "alt": "Maison Alhambra Baroque Rouge 540"
         }
       ],
@@ -600,7 +600,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/glacier-bella.avif",
+          "src": "images/perfumes/glacier-bella.avif?v=2",
           "alt": "Maison Alhambra Glacier Bella"
         }
       ],
@@ -648,7 +648,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/delilah.avif",
+          "src": "images/perfumes/delilah.avif?v=2",
           "alt": "Maison Alhambra Delilah"
         }
       ],
@@ -693,7 +693,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/confidential-private-gold.avif",
+          "src": "images/perfumes/confidential-private-gold.avif?v=2",
           "alt": "Lattafa Confidential Private Gold"
         }
       ],
@@ -739,7 +739,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/ameer-al-oudh.avif",
+          "src": "images/perfumes/ameer-al-oudh.avif?v=2",
           "alt": "Lattafa Ameer Al Oudh Intense Oud"
         }
       ],
@@ -784,7 +784,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/oud-lail-maleki.avif",
+          "src": "images/perfumes/oud-lail-maleki.avif?v=2",
           "alt": "Lattafa Oud Lail Maleki"
         }
       ],
@@ -829,7 +829,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/rouat-ajial.avif?v=4",
+          "src": "images/perfumes/rouat-ajial.avif?v=2",
           "alt": "Lattafa Rouat Ajial"
         }
       ],
@@ -874,7 +874,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/now-rave.avif",
+          "src": "images/perfumes/now-rave.avif?v=2",
           "alt": "RAVE Now"
         }
       ],
@@ -922,7 +922,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/qaed-al-fursan-untamed.avif",
+          "src": "images/perfumes/qaed-al-fursan-untamed.avif?v=2",
           "alt": "Lattafa Qaed Al Fursan Untamed"
         }
       ],
@@ -971,7 +971,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/liam.avif",
+          "src": "images/perfumes/liam.avif?v=2",
           "alt": "Lattafa Liam"
         }
       ],
@@ -1014,7 +1014,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/24-carat-white-gold.avif",
+          "src": "images/perfumes/24-carat-white-gold.avif?v=2",
           "alt": "Lattafa 24 Carat White Gold"
         }
       ],
@@ -1054,7 +1054,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hayaati-black.avif",
+          "src": "images/perfumes/hayaati-black.avif?v=2",
           "alt": "Lattafa Hayaati"
         }
       ],
@@ -1104,7 +1104,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hayaati-al-maleky.avif",
+          "src": "images/perfumes/hayaati-al-maleky.avif?v=2",
           "alt": "Lattafa Hayaati Al Maleky"
         }
       ],
@@ -1149,7 +1149,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/opulent-dubai.avif",
+          "src": "images/perfumes/opulent-dubai.avif?v=2",
           "alt": "Lattafa Opulent Dubai"
         }
       ],
@@ -1196,7 +1196,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/mayar.avif",
+          "src": "images/perfumes/mayar.avif?v=2",
           "alt": "Lattafa Mayar"
         }
       ],
@@ -1245,7 +1245,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/angham.avif",
+          "src": "images/perfumes/angham.avif?v=2",
           "alt": "Lattafa Angham"
         }
       ],
@@ -1292,7 +1292,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/badee-al-oud-sublime.avif",
+          "src": "images/perfumes/badee-al-oud-sublime.avif?v=2",
           "alt": "Lattafa Bade'e Al Oud Sublime"
         }
       ],
@@ -1341,7 +1341,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/bade-e-al-oud-honor-glory.avif",
+          "src": "images/perfumes/bade-e-al-oud-honor-glory.avif?v=2",
           "alt": "Lattafa Bade'e Al Oud Honor & Glory"
         }
       ],
@@ -1379,7 +1379,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hayaati-florence.avif",
+          "src": "images/perfumes/hayaati-florence.avif?v=2",
           "alt": "Lattafa Hayaati Florence"
         }
       ],
@@ -1429,7 +1429,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-ice.avif",
+          "src": "images/perfumes/hawas-ice.avif?v=2",
           "alt": "Rasasi Hawas Ice"
         }
       ],
@@ -1477,7 +1477,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-black.avif",
+          "src": "images/perfumes/hawas-black.avif?v=2",
           "alt": "Rasasi Hawas Black"
         }
       ],
@@ -1517,7 +1517,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-fire.avif",
+          "src": "images/perfumes/hawas-fire.avif?v=2",
           "alt": "Rasasi Hawas Fire"
         }
       ],
@@ -1565,7 +1565,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-tropical.avif",
+          "src": "images/perfumes/hawas-tropical.avif?v=2",
           "alt": "Rasasi Hawas Tropical"
         }
       ],
@@ -1615,7 +1615,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/haya.avif",
+          "src": "images/perfumes/haya.avif?v=2",
           "alt": "Lattafa Perfumes Haya"
         }
       ],
@@ -1659,7 +1659,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/emaan.avif",
+          "src": "images/perfumes/emaan.avif?v=2",
           "alt": "Lattafa Perfumes Emaan"
         }
       ],
@@ -1702,7 +1702,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/l-intrude.avif",
+          "src": "images/perfumes/l-intrude.avif?v=2",
           "alt": "Maison Alhambra L'Intrude"
         }
       ],
@@ -1747,7 +1747,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/turathi-blue.avif",
+          "src": "images/perfumes/turathi-blue.avif?v=2",
           "alt": "Afnan Turathi Blue"
         }
       ],
@@ -1792,7 +1792,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/mayar-natural-intense.avif",
+          "src": "images/perfumes/mayar-natural-intense.avif?v=2",
           "alt": "Lattafa Perfumes Mayar Natural Intense"
         }
       ],
@@ -1835,7 +1835,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/so-candid.avif",
+          "src": "images/perfumes/so-candid.avif?v=2",
           "alt": "Maison Alhambra So Candid"
         }
       ],
@@ -1876,7 +1876,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/yara-elixir.avif",
+          "src": "images/perfumes/yara-elixir.avif?v=2",
           "alt": "Lattafa Perfumes Yara Elixir"
         }
       ],
@@ -1922,7 +1922,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/odyssey-aqua-edition.avif",
+          "src": "images/perfumes/odyssey-aqua-edition.avif?v=2",
           "alt": "Armaf Odyssey Aqua Edition"
         }
       ],
@@ -1968,7 +1968,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-for-him.avif",
+          "src": "images/perfumes/hawas-for-him.avif?v=2",
           "alt": "Rasasi Hawas for Him"
         }
       ],
@@ -2008,7 +2008,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/yara-moi.avif",
+          "src": "images/perfumes/yara-moi.avif?v=2",
           "alt": "Lattafa Perfumes Yara Moi"
         }
       ],
@@ -2050,7 +2050,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/yara.avif",
+          "src": "images/perfumes/yara.avif?v=2",
           "alt": "Lattafa Perfumes Yara"
         }
       ],
@@ -2091,7 +2091,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/salvo.avif",
+          "src": "images/perfumes/salvo.avif?v=2",
           "alt": "Maison Alhambra Salvo"
         }
       ],
@@ -2131,7 +2131,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/club-de-nuit-untold.avif",
+          "src": "images/perfumes/club-de-nuit-untold.avif?v=2",
           "alt": "Armaf Club de Nuit Untold"
         }
       ],
@@ -2173,7 +2173,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/bade-e-al-oud-amethyst.avif",
+          "src": "images/perfumes/bade-e-al-oud-amethyst.avif?v=2",
           "alt": "Lattafa Perfumes Bade'e Al Oud Amethyst"
         }
       ],
@@ -2210,7 +2210,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/victoria.avif",
+          "src": "images/perfumes/victoria.avif?v=2",
           "alt": "Lattafa Perfumes Victoria"
         }
       ],
@@ -2261,7 +2261,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/pacific-aura.avif",
+          "src": "images/perfumes/pacific-aura.avif?v=2",
           "alt": "Rayhaan Pacific Aura"
         }
       ],
@@ -2306,7 +2306,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/odyssey-mandarin-sky-elixir.avif",
+          "src": "images/perfumes/odyssey-mandarin-sky-elixir.avif?v=2",
           "alt": "Armaf Odyssey Mandarin Sky Elixir"
         }
       ],
@@ -2357,7 +2357,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/aquatica.avif",
+          "src": "images/perfumes/aquatica.avif?v=2",
           "alt": "Rayhaan Aquatica"
         }
       ],
@@ -2402,7 +2402,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/asad-elixir.avif",
+          "src": "images/perfumes/asad-elixir.avif?v=2",
           "alt": "Lattafa Perfumes Asad Elixir"
         }
       ],
@@ -2443,7 +2443,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/mayar-cherry-intense.avif",
+          "src": "images/perfumes/mayar-cherry-intense.avif?v=2",
           "alt": "Lattafa Perfumes Mayar Cherry Intense"
         }
       ],
@@ -2486,7 +2486,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-kobra.avif",
+          "src": "images/perfumes/hawas-kobra.avif?v=2",
           "alt": "Rasasi Hawas Kobra"
         }
       ],
@@ -2528,7 +2528,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/your-touch-amber.avif",
+          "src": "images/perfumes/your-touch-amber.avif?v=2",
           "alt": "Maison Alhambra Your Touch Amber"
         }
       ],
@@ -2574,7 +2574,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/philos-pura.avif",
+          "src": "images/perfumes/philos-pura.avif?v=2",
           "alt": "Maison Alhambra Philos Pura"
         }
       ],
@@ -2625,7 +2625,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/ameerat-al-arab-prive-rose.avif",
+          "src": "images/perfumes/ameerat-al-arab-prive-rose.avif?v=2",
           "alt": "Asdaaf Ameerat Al Arab Prive Rose"
         }
       ],
@@ -2668,7 +2668,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/odyssey-homme.avif",
+          "src": "images/perfumes/odyssey-homme.avif?v=2",
           "alt": "Armaf Odyssey Homme"
         }
       ],
@@ -2715,7 +2715,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/odyssey-mega-man.avif",
+          "src": "images/perfumes/odyssey-mega-man.avif?v=2",
           "alt": "Armaf Odyssey Mega Man"
         }
       ],
@@ -2765,7 +2765,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/tropical-vibe.avif",
+          "src": "images/perfumes/tropical-vibe.avif?v=2",
           "alt": "Rayhaan Tropical Vibe"
         }
       ],
@@ -2806,7 +2806,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/qaed-al-fursan.avif",
+          "src": "images/perfumes/qaed-al-fursan.avif?v=2",
           "alt": "Lattafa Perfumes Qaed Al Fursan"
         }
       ],
@@ -2855,7 +2855,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/9pm.avif",
+          "src": "images/perfumes/9pm.avif?v=2",
           "alt": "Afnan 9pm"
         }
       ],
@@ -2900,7 +2900,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/club-de-nuit-intense-man.avif",
+          "src": "images/perfumes/club-de-nuit-intense-man.avif?v=2",
           "alt": "Armaf Club de Nuit Intense Man"
         }
       ],
@@ -2945,7 +2945,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/habik-for-men.avif",
+          "src": "images/perfumes/habik-for-men.avif?v=2",
           "alt": "Lattafa Perfumes Habik For Men"
         }
       ],
@@ -2988,7 +2988,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hayaati-gold-elixir.avif",
+          "src": "images/perfumes/hayaati-gold-elixir.avif?v=2",
           "alt": "Lattafa Perfumes Hayaati Gold Elixir"
         }
       ],
@@ -3036,7 +3036,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-malibu.avif",
+          "src": "images/perfumes/hawas-malibu.avif?v=2",
           "alt": "Rasasi Hawas Malibu"
         }
       ],
@@ -3079,7 +3079,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-verde.avif",
+          "src": "images/perfumes/hawas-verde.avif?v=2",
           "alt": "Rasasi Hawas Verde"
         }
       ],
@@ -3124,7 +3124,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/kiss.avif",
+          "src": "images/perfumes/kiss.avif?v=2",
           "alt": "Rayhaan Kiss"
         }
       ],
@@ -3172,7 +3172,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/reflection.avif",
+          "src": "images/perfumes/reflection.avif?v=2",
           "alt": "Mykonos Reflection"
         }
       ],
@@ -3220,7 +3220,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/the-kingdom-for-women.avif",
+          "src": "images/perfumes/the-kingdom-for-women.avif?v=2",
           "alt": "Lattafa Perfumes The Kingdom For Women"
         }
       ],
@@ -3264,7 +3264,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/odyssey-candee.avif",
+          "src": "images/perfumes/odyssey-candee.avif?v=2",
           "alt": "Armaf Odyssey Candee"
         }
       ],
@@ -3304,7 +3304,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/ajwad.avif",
+          "src": "images/perfumes/ajwad.avif?v=2",
           "alt": "Lattafa Perfumes Ajwad"
         }
       ],
@@ -3346,7 +3346,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/angham-second-song.avif",
+          "src": "images/perfumes/angham-second-song.avif?v=2",
           "alt": "Lattafa Perfumes Angham Second Song"
         }
       ],
@@ -3389,7 +3389,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/summit-elixir.avif",
+          "src": "images/perfumes/summit-elixir.avif?v=2",
           "alt": "Maison Alhambra Summit Elixir"
         }
       ],
@@ -3431,7 +3431,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/hawas-diva.avif",
+          "src": "images/perfumes/hawas-diva.avif?v=2",
           "alt": "Rasasi Hawas Diva"
         }
       ],
@@ -3470,7 +3470,7 @@
       },
       "images": [
         {
-          "src": "images/perfumes/rayhaan-elixir.avif",
+          "src": "images/perfumes/rayhaan-elixir.avif?v=2",
           "alt": "Rayhaan Elixir"
         }
       ],

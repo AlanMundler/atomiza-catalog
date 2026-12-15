@@ -51,7 +51,10 @@ export const site = {
   // v38: precio del frasco en Hayaati (black) y Hayaati Florence: $65.000)
   // v39: frascos 100 ml nuevos en Yara Elixir ($85.000), Hawas Kobra ($90.000), Aquatica ($75.000) y Reflection ($95.000))
   // v40: fechas de alta y votos para ordenar
-  dataVersion: '42',
+  // v41: quick-add desbloqueado (flag de sesión) + vidriera nocturna: 78 fotos
+  // recomponadas sobre fondo oscuro (scripts/recompose-perfumes.mjs) + asset del
+  // hero; URLs con ?v=2 en perfumes.json
+  dataVersion: '43',
   instagramHandle: 'atomiza.cba',
   instagramUrl: 'https://instagram.com/atomiza.cba',
   tiktokHandle: 'atomiza.cba',
@@ -104,19 +107,36 @@ export const site = {
   // el anclaje de precio va sobre el beneficio real (probar sin comprar el
   // frasco), no sobre un valor inflado que no corresponde.
   hero: {
-    title: 'Probá perfumes árabes originales',
-    titleHighlight: 'sin comprar el frasco completo',
-    subtitle: 'Decants de 5ml de fragancias árabes de autor. Los probás sobre tu piel unos días y recién ahí decidís si querés el frasco entero.',
-    priceNote: 'Decants de 5ml desde $6.000',
+    eyebrow: 'Decants de 5ml · Córdoba Capital',
+    title: 'Probá el perfume',
+    titleHighlight: 'antes del frasco',
+    subtitle: 'Perfumes árabes originales en decants de 5ml: probalos sobre tu piel unos días y recién ahí decidí si querés el frasco completo.',
+    priceNote: 'Decants desde $6.000',
     ctaPrimary: 'Ver catálogo',
     ctaSecondary: 'Descubrí tu perfume',
-    ctaTertiary: 'Elegí 3. Pagá menos.',
+  },
+  // CTA bajo la grilla de la home: `{count}` se reemplaza en build con la
+  // cantidad real de perfumes en stock.
+  home: {
+    viewAll: 'Ver los {count} perfumes en stock →',
+  },
+  // Banda de cierre de la home (después del FAQ): último paso hacia el
+  // catálogo o WhatsApp.
+  closing: {
+    eyebrow: 'Último paso',
+    title: '¿Listo para probar?',
+    subtitle: 'Armás el pedido en un minuto y se envía directo por mensaje.',
+    ctaCatalog: 'Ver catálogo',
+    ctaWhatsapp: 'Escribinos por WhatsApp',
+    reassurance: 'Te responde una persona, no un bot',
   },
   storage: {
     cart: 'atomiza-cart',
     perfumes: 'perfumes-data',
     consent: 'atomiza-consent',
     orderForm: 'atomiza-order-form',
+    // Flag de sesión: el quick-add auto-abre el drawer solo la primera vez.
+    quickAddSeen: 'atomiza-quickadd-seen',
   },
 } as const;
 
