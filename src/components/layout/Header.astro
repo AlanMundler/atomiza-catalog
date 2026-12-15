@@ -141,22 +141,7 @@ const currentPath = Astro.url.pathname;
   // Listen for cart updates
   onWindowOnce('header-cart-update', 'cart:update', () => {
     updateCartCount();
-    bumpCartBadge();
   });
-
-  let bumpTimer: number | undefined;
-
-  // Bump breve del badge al actualizarse el carrito (micro-feedback).
-  function bumpCartBadge() {
-    const badge = document.querySelector('[data-cart-count]') as HTMLElement | null;
-    if (!badge || badge.hidden) return;
-    badge.classList.remove('cart-count--bump');
-    // Fuerza reflow para reiniciar la animación si ya estaba corriendo.
-    void badge.offsetWidth;
-    badge.classList.add('cart-count--bump');
-    window.clearTimeout(bumpTimer);
-    bumpTimer = window.setTimeout(() => badge.classList.remove('cart-count--bump'), 320);
-  }
 
   function updateCartCount() {
     const badge = document.querySelector('[data-cart-count]') as HTMLElement | null;
@@ -517,34 +502,6 @@ const currentPath = Astro.url.pathname;
     background-color: var(--color-primary);
     border-radius: 50%;
     padding: 0 4px;
-  }
-
-  /* El display:flex de arriba pisa el `hidden` de la UA: sin esto el badge
-     mostraba "0" con el carrito vacío. */
-  .cart-count[hidden] {
-    display: none;
-  }
-
-  .cart-count--bump {
-    animation: cart-count-bump 300ms var(--transition-easing);
-  }
-
-  @keyframes cart-count-bump {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.35);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cart-count--bump {
-      animation: none;
-    }
   }
 
   .header-menu-btn {

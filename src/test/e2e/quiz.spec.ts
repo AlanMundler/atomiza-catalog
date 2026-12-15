@@ -27,8 +27,8 @@ test.describe('Perfume Quiz Flow', () => {
   });
 
   test('should access the quiz from the home CTA', async ({ page }) => {
-    // El quiz vive como link secundario (.hero-quiz-link) bajo el CTA primario.
-    const heroCta = page.locator('.hero-quiz-link').getByRole('link', { name: /Descubrí tu perfume/ });
+    // El quiz vive como link secundario (.hero-alt) bajo el CTA primario.
+    const heroCta = page.locator('.hero-alt').getByRole('link', { name: 'Descubrí tu perfume' });
     const headerLink = page.locator('.header-quiz-btn');
     const link = (await heroCta.isVisible()) ? heroCta : headerLink;
 

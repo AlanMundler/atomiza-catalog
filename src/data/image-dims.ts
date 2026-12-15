@@ -4,8 +4,6 @@
  * (ej. `images/perfumes/9pm.avif`). Se usan en width/height de las <img>
  * para que el navegador reserve el espacio: sin CLS aunque las fotos de
  * originales tengan proporciones distintas entre sí.
- * Ignora el query string de cache-busting (`?v=2`): las claves del JSON son
- * siempre la ruta pelada.
  */
 import imageDimsRaw from '@/data/image-dims.json';
 
@@ -18,8 +16,7 @@ export const FALLBACK_DIMS: ImageDims = { width: 400, height: 400 };
 
 const imageDims = imageDimsRaw as Record<string, ImageDims>;
 
-const normalize = (relSrc: string): string =>
-  relSrc.replace(/^\/+/, '').split('?')[0].split('#')[0];
+const normalize = (relSrc: string): string => relSrc.replace(/^\/+/, '');
 
 export function dimsFor(relSrc?: string): ImageDims {
   if (!relSrc) return FALLBACK_DIMS;

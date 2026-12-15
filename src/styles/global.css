@@ -559,7 +559,7 @@ body:has(dialog[open]) .whatsapp-fab {
     height: 100%;
     color: inherit;
     background-color: var(--color-surface-container);
-    border: var(--border-width) solid var(--color-outline-variant);
+    border: var(--border-width) solid var(--color-on-surface);
     border-radius: var(--border-radius);
     overflow: hidden;
     /* Los listados renderizan 80+ cards: el navegador puede saltear el

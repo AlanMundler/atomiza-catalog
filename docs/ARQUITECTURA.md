@@ -147,33 +147,12 @@ localización, copy del hero, opciones de entrega/pago, `storage` (claves de loc
 
 ### Agregar un perfume (decant)
 1. Copiar la foto a `public/images/perfumes/<slug>.avif` (recortada como el resto: `trim` threshold 15).
-   La foto se guarda **sobre fondo blanco** (fuente); la versión nocturna (`#121414` + viñeta) se genera
-   a partir de ella con `node scripts/recompose-perfumes.mjs --only <slug>`.
 2. Agregar el objeto en `src/data/perfumes.json` (copiar uno existente y cambiar `id`, `slug`, `brand`, `name`,
    `gender`, `olfactoryFamily`, `description`, `notes`, `images`, `sizes` con `ml: 5`, `addedAt` con la fecha de hoy
-   y `fragranticaVotes` con los votos de su ficha de Fragrantica si existe). El `src` de la imagen lleva
-   cache-busting `?v=2` (`images/perfumes/<slug>.avif?v=2`): si reemplazás una foto existente, subí el `?v=`.
-3. `node scripts/image-dims.mjs` (para que la card tenga width/height; la clave es la ruta sin query).
-4. Subir `dataVersion` en `src/site.config.ts` (invalida la caché `perfumes-data` de localStorage).
-5. `npm test && npm run lint && npm run build`, revisar `/producto/<slug>/` y `/catalogo/decants/`.
-
-### Recomponer fotos de producto (vidriera nocturna) y hero de la home
-Todo **on-demand**, NO está en `prebuild` (el build no recompone imágenes).
-1. `node scripts/recompose-perfumes.mjs` — recomposición in-place de `public/images/perfumes/*.avif`
-   (y con `--originales` también `public/images/originales/`): quita el fondo blanco (flood fill desde los
-   bordes + color-to-alpha en el borde para evitar halos), recompone sobre `#121414` con viñeta radial y glow
-   dorado sutil, **misma dimensión** que la entrada (no reescala; `image-dims.json` sigue válido) y AVIF
-   quality ~70 con baja adaptativa si supera 20 KB. Flags: `--dry-run`, `--only a,b`, `--out <dir>`, `--bg`,
-   `--vignette`, `--glow`, `--quality`, `--preview`. Los originales sobre blanco se respaldan en
-   `<tmp>/atomiza-recompose-originals` (así re-correrlo es idempotente); el contact sheet antes/después va a
-   `<tmp>/recompose-preview/contact-sheet.png` (no se commitea). Si reemplazás fotos, subí el `?v=` de los
-   `src` en `perfumes.json` y después `dataVersion` en `site.config.ts`.
-2. `node scripts/generate-hero-image.mjs` — master 1800×1800 con 3 decants in-stock (luminous-sahara,
-   hercules, your-touch) recortados sobre `#121414`, glow dorado sutil abajo y mucho negativo; genera
-   `public/images/perfumes/hero-atomiza-{585,780,1400,1800}.avif` (+ `.webp` de cada uno), referenciados
-   por el hero de la home. Requiere los originales sobre blanco (respaldo de recompose o el avif sin procesar).
-3. `node scripts/image-dims.mjs` si cambió el set de archivos (las 4 variantes del hero entran solas).
+   y `fragranticaVotes` con los votos de su ficha de Fragrantica si existe).
+3. `node scripts/image-dims.mjs` (para que la card tenga width/height).
 4. Subir `dataVersion` en `src/site.config.ts`.
+5. `npm test && npm run lint && npm run build`, revisar `/producto/<slug>/` y `/catalogo/decants/`.
 
 ### Ordenar el catálogo
 El select “Ordenar” de `/catalogo/decants/` y `/catalogo/frascos/` usa `src/utils/sort-cards.ts` y viaja en la URL

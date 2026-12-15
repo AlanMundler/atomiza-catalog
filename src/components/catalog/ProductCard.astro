@@ -99,24 +99,3 @@ const isOutOfStock = stockStatus === 'out-of-stock';
 <!-- Estilos: src/styles/global.css, bloque "Card de producto". Viven ahí y no
   acá porque la card se usa en ~185 páginas y así viajan en un solo asset
   cacheado en vez de repetirse inlineadas. -->
-<style is:global>
-  /* Feedback breve del quick-add (utils/quick-add.ts): al sumar sin abrir el
-     drawer el botón cambia al verde "en stock" mientras muestra el check.
-     Global para cubrir también las cards inyectadas por JS en la home. */
-  .product-card-quick.is-added {
-    background-color: var(--color-status-in-stock);
-    color: var(--color-on-primary);
-    transform: scale(0.95);
-  }
-
-  .product-card-quick.is-added:hover {
-    transform: scale(0.95);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .product-card-quick.is-added,
-    .product-card-quick.is-added:hover {
-      transform: none;
-    }
-  }
-</style>

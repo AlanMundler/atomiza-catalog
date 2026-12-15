@@ -16,7 +16,7 @@ const consentKey = site.storage.consent;
     <a href={`${site.basePath}privacidad/`} class="cookie-banner-link">Ver privacidad</a>
   </p>
   <div class="cookie-banner-actions">
-    <button type="button" class="btn btn--secondary btn--md" data-cookie-accept>Aceptar</button>
+    <button type="button" class="btn btn--primary btn--md" data-cookie-accept>Aceptar</button>
     <button type="button" class="btn btn--ghost" data-cookie-reject>Rechazar</button>
   </div>
 </section>
@@ -81,9 +81,6 @@ const consentKey = site.storage.consent;
     color: var(--color-primary);
     text-decoration: underline;
     white-space: nowrap;
-    /* El salto de línea del template colapsa: separación explícita del
-       texto anterior sin sumar copy nuevo. */
-    margin-left: 0.25em;
   }
 
   .cookie-banner-link:hover {
